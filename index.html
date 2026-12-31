@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; worker-src blob:; child-src blob:; connect-src 'self' https://sp3-speedtest.tools.gcore.com https://www.gstatic.com https://speed.cloudflare.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; worker-src blob:; child-src blob:; connect-src 'self' https://sp3-speedtest.tools.gcore.com https://www.gstatic.com https://speed.cloudflare.com http://partida.local; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
@@ -45,6 +45,7 @@ header .dentro{display:flex;align-items:center;justify-content:space-between;gap
 #editar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#editar button[data-empresa]{--c:var(--roxo)}
 #erroServidor{flex-basis:100%;color:var(--ruimMarca)}
 
+#casa .dentro{display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;padding-block:2px 16px}#casa p{flex:1 1 20em}#casa b{display:block;font-weight:700}#casa button{--c:var(--rosa);font-weight:650}
 #aviso{background:var(--atencao);color:var(--atencaoTinta);padding-block:12px;font-weight:600;margin-bottom:14px}
 
 #placar{padding-bottom:clamp(40px,5vw,66px)}
@@ -169,6 +170,8 @@ footer{padding-block:26px 40px}
 </div></header>
 
 <div id="aviso" role="alert" hidden><div class="dentro"></div></div>
+
+<section id="casa"><div class="dentro"><p><b>Detector de partida</b><span id="casaFrase">Acha a partida sozinho e dá a nota. Funciona na sua casa, com o programa do notebook ligado.</span></p><button type="button" id="abrirCasa">Abrir o detector</button></div></section>
 
 <section id="placar" aria-live="off"><div class="dentro"><div id="vidro"><div id="colunas">
   <div id="grande">–</div>
@@ -436,7 +439,7 @@ const ONDE = { casa: 'na sua casa ou na operadora', solto: 'solto, e a outra emp
 const COLUNA = { parado: 'Parado', baixando: 'Baixando', enviando: 'Enviando', comeco: '1ª metade', fim: '2ª metade' };
 const FRASES = { 'A+': 'Excelente para jogar', A: 'Ótima para jogar', B: 'Atenção: pequenas oscilações', C: 'Atenção: conexão instável', D: 'Ruim para jogar online', F: 'Muito ruim para jogar online', '-': 'O servidor não respondeu' };
 
-const VERSAO = '1.1.1';
+const VERSAO = '1.2.0';
 /* ---------- motor da versão online: faz no navegador o que o programa do notebook faz ----------
    Um navegador não consegue mandar ping comum. Aqui ele manda um pedido bem pequeno, 10 vezes por
    segundo, para um servidor "vizinho" do jogo (mesma empresa, em São Paulo) e conta o tempo da volta. */
@@ -597,6 +600,13 @@ $('menos').onclick = () => tempo(minutos - 1); $('mais').onclick = () => tempo(m
 for (const r of document.getElementsByName('modo')) { r.checked = r.value === modo; r.onchange = () => { modo = r.value; guardado.por('modo', modo); marcarModo(); }; }
 marcarModo();
 function marcarModo() { for (const r of document.getElementsByName('modo')) r.parentNode.classList.toggle('marcado', r.checked); }
+
+/* ---------- detector de casa ---------- */
+const mostrarCasa = () => { try { if (sessionStorage.casa) $('casaFrase').textContent = 'Não abriu? Veja se o programa do notebook está ligado, ou digite aqui no navegador o número que aparece na janela dele.'; } catch { } };
+$('abrirCasa').onclick = () => { guardado.por('casa', '1'); try { sessionStorage.casa = '1'; } catch { } location.href = 'http://partida.local/'; };
+addEventListener('pageshow', mostrarCasa);
+// Quem já abriu uma vez não precisa apertar de novo: se o navegador deixar falar com a rede de casa, vai para lá sozinho.
+(async () => { try { if (guardado.ler('casa') !== '1' || sessionStorage.casa) return; const r = await fetch('http://partida.local/casa', { cache: 'no-store', targetAddressSpace: 'local', signal: AbortSignal.timeout(60000) }); if (r.ok && !rodando()) { sessionStorage.casa = '1'; location.href = 'http://partida.local/'; } } catch { } })();
 
 /* ---------- conversa com o motor ---------- */
 let est = null, desvio = 0, perdidos = 0, visto = null, analise = null, ultimaConta = 0, jaVi = null;
