@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; worker-src blob:; connect-src https://sp3-speedtest.tools.gcore.com https://www.gstatic.com https://speed.cloudflare.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="Mede ping, jitter e engasgos até São Paulo, para saber se dá para jogar online.">
+<title>Teste de Partida</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23000'/%3E%3Cpath d='M4 18h6l3-9 5 15 3-6h7' fill='none' stroke='%232fd074' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{color-scheme:dark;
+  --fundo:#000000;--tinta:#f5f7fa;--apagada:#a7b0ba;--linha:#262b31;--caixa:#101317;--faixa:#14181d;--serie:#4fb3ff;--serie2:#77828e;
+  --ciano:#00c8ff;--azul:#2d6bff;--roxo:#8a4dff;--rosa:#ff2f9a;
+  --bom:#25d366;--atencao:#ff9a1f;--ruim:#8f0713;--bomTinta:#00210c;--atencaoTinta:#2a1500;--ruimTinta:#ffffff;--ruimMarca:#ff4b4b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;background:#000}
+body{margin:0;background:#000;color:var(--tinta);font:clamp(16px,.35vw + 13.5px,21px)/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,Roboto,sans-serif;overflow-x:clip}
+.dentro{max-width:1400px;margin-inline:auto;padding-inline:max(4vw,16px)}
+h1,h2,p{margin:0}
+h1{font-size:1.3em;font-weight:650}
+h2{font-size:1.4em;font-weight:650;line-height:1.2}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.apagado{color:var(--apagada)}
+
+/* vidro: cor viva, brilho em cima, borda clara e reflexo na água embaixo */
+button{--c:#39424d;cursor:pointer;min-height:44px;border:0;border-radius:14px;padding:.45em 1.05em;font-weight:600;color:#fff;
+  background:radial-gradient(130% 75% at 50% -18%,rgb(255 255 255/.5),rgb(255 255 255/.08) 62%,transparent 64%),linear-gradient(180deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c) 45%,color-mix(in srgb,var(--c) 62%,#000));
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.65),inset 0 0 0 1px rgb(255 255 255/.16),inset 0 -7px 12px -6px rgb(255 255 255/.28);
+  transition:filter .15s,transform .15s}
+button:hover{filter:brightness(1.16)}
+button:active{transform:translateY(1px) scale(.985)}
+button:disabled{opacity:.5;cursor:default;filter:none}
+.espelho{-webkit-box-reflect:below 3px linear-gradient(transparent 52%,rgb(0 0 0/.34))}
+
+header .dentro{display:flex;align-items:center;justify-content:space-between;gap:10px 20px;flex-wrap:wrap;padding-block:14px}
+#formServidor{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#formServidor input{width:9.5em;min-height:44px;border-radius:14px;border:1.5px solid #59636e;background:#0c0f12;padding:.3em .8em;font-size:max(16px,1em)}
+#abrirServidor{font-weight:450}#abrirServidor b{font-weight:700}
+#formServidor button:not([type]){--c:var(--azul)}
+#editar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#editar button[data-empresa]{--c:var(--roxo)}
+#erroServidor{flex-basis:100%;color:var(--ruimMarca)}
+
+#aviso{background:var(--atencao);color:var(--atencaoTinta);padding-block:12px;font-weight:600;margin-bottom:14px}
+
+#placar{padding-bottom:clamp(40px,5vw,66px)}
+#vidro{--c:#2a3139;--t:#fff;position:relative;overflow:hidden;border-radius:clamp(20px,2.4vw,32px);color:var(--t);
+  background:radial-gradient(90% 95% at 50% -42%,rgb(255 255 255/.55),rgb(255 255 255/.10) 68%,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--c) 90%,#fff),var(--c) 48%,color-mix(in srgb,var(--c) 72%,#000));
+  box-shadow:inset 0 1.5px 0 rgb(255 255 255/.7),inset 0 0 0 1px rgb(255 255 255/.18),inset 0 -14px 26px -14px rgb(255 255 255/.4);
+  -webkit-box-reflect:below 4px linear-gradient(transparent 66%,rgb(0 0 0/.36))}
+.bom #vidro{--c:var(--bom);--t:var(--bomTinta)}.atencao #vidro{--c:var(--atencao);--t:var(--atencaoTinta)}.ruim #vidro{--c:var(--ruim);--t:var(--ruimTinta)}
+#colunas{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px clamp(18px,3vw,44px);padding:clamp(16px,2vw,28px) clamp(18px,3vw,42px);min-height:clamp(140px,14vw,200px)}
+#grande{font-size:clamp(72px,9vw,132px);line-height:.95;font-weight:750;letter-spacing:-.03em;white-space:nowrap}
+#grande small{font-size:.26em;font-weight:600;letter-spacing:0;margin-left:.25em}
+#frase{font-size:clamp(22px,2.4vw,35px);font-weight:700;line-height:1.15}
+#detalhe{margin-top:.35em;font-size:1.05em;font-weight:500;max-width:46em}
+#relogio{font-size:clamp(30px,3.6vw,52px);font-weight:700;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
+#relogio small{display:block;font-size:.4em;font-weight:550;margin-top:.45em}
+#andamento{position:absolute;inset:auto 0 0;height:8px;background:color-mix(in srgb,currentColor 25%,transparent)}
+#andamento i{display:block;height:100%;width:0;background:currentColor}
+
+#controles .dentro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px clamp(18px,3vw,40px);padding-bottom:44px}
+.rotulo{display:block;font-weight:600;margin-bottom:8px}
+.tempo{display:flex;gap:9px;flex-wrap:wrap}
+#atalhos button{min-width:4.6em}
+#atalhos button,.modos label{opacity:.62}
+#atalhos button:hover,.modos label:hover{opacity:.9}
+#atalhos button[aria-pressed=true],.modos label:has(:checked){opacity:1;outline:2.5px solid #fff;outline-offset:3px}
+#atalhos button:nth-child(1){--c:var(--ciano);color:#001d26}#atalhos button:nth-child(2){--c:var(--azul)}#atalhos button:nth-child(3){--c:var(--roxo)}#atalhos button:nth-child(4){--c:var(--rosa)}
+.passo{display:flex;align-items:center;gap:4px}
+.passo button{width:58px;font-size:1.3em;line-height:1;padding:0}
+.passo output{min-width:4.6em;text-align:center;font-weight:700}
+.modos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modos label{--c:var(--azul);display:block;position:relative;border-radius:16px;padding:.6em 1em .7em;cursor:pointer;color:#fff;
+  background:radial-gradient(120% 60% at 50% -22%,rgb(255 255 255/.42),rgb(255 255 255/.06) 64%,transparent 66%),linear-gradient(180deg,color-mix(in srgb,var(--c) 80%,#000),color-mix(in srgb,var(--c) 52%,#000));
+  box-shadow:inset 0 1px 0 rgb(255 255 255/.55),inset 0 0 0 1px rgb(255 255 255/.14)}
+.modos label+label{--c:var(--roxo)}
+.modos input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.modos b{display:block;font-weight:700}
+.modos span{display:block;font-size:.88em;line-height:1.35}
+.modos label:has(:focus-visible){opacity:1;outline:3px solid #fff;outline-offset:3px}
+#acao{--c:#0091ff;min-height:66px;grid-area:1/2/3;padding-inline:1.7em;border-radius:24px;font-size:1.45em;font-weight:750;white-space:nowrap}
+@media(min-width:941px){#acao:not(.parar){-webkit-box-reflect:below 3px linear-gradient(transparent 78%,rgb(0 0 0/.3))}}
+#acao.parar{--c:var(--rosa);grid-area:auto}
+#controles.rodando .dentro{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+#controles.rodando .escolha{display:none}
+
+.numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-block:1px solid var(--linha)}
+.numeros div{padding:14px 16px 16px;border-left:1px solid var(--linha)}
+.numeros div:first-child{border-left:0;padding-left:0}
+.numeros span{display:flex;align-items:center;gap:.5em;color:var(--apagada);font-size:.95em}
+.numeros b{display:block;font-size:clamp(28px,2.7vw,42px);line-height:1.15;font-weight:650;letter-spacing:-.01em}
+.numeros b small{font-size:.5em;font-weight:500;letter-spacing:0;margin-left:.25em;color:var(--apagada)}
+.nota{display:inline-block;min-width:2.1em;text-align:center;border-radius:7px;padding:.02em .4em;font-weight:750;font-size:.95rem;font-style:normal;line-height:1.55;box-shadow:inset 0 1px 0 rgb(255 255 255/.5)}
+.nota.bom{background:linear-gradient(#5fe593,var(--bom) 55%);color:var(--bomTinta)}.nota.atencao{background:linear-gradient(#ffb861,var(--atencao) 55%);color:var(--atencaoTinta)}.nota.ruim{background:linear-gradient(#b5202d,var(--ruim) 55%);color:var(--ruimTinta)}
+
+figure{margin:22px 0 0;position:relative}
+figcaption{display:flex;flex-wrap:wrap;gap:4px 22px;margin-bottom:8px}
+figcaption h2{margin-right:auto}
+.chave{display:inline-flex;align-items:center;gap:.45em;font-size:.92em;color:var(--apagada)}
+.chave i{width:18px;height:3px;border-radius:2px;background:var(--serie)}
+.chave i.dois{background:var(--serie2)}
+.chave i.leve,.chave i.forte{width:11px;height:11px;border-radius:50%;background:var(--atencao)}.chave i.forte{background:var(--ruimMarca);border-radius:2px;transform:rotate(45deg)}
+canvas{display:block;width:100%;height:clamp(230px,34vh,380px);touch-action:pan-y;border-radius:4px}
+#dica{position:absolute;pointer-events:none;background:#eef2f6;color:#0b0e11;border-radius:10px;padding:.45em .75em;font-size:.9em;line-height:1.4;white-space:nowrap;top:0;left:0}
+#dica b{font-size:1.15em}
+
+.secao{padding-block:clamp(22px,3vw,38px) 0}
+.duas{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,60px);align-items:start}
+.rola{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin-top:10px}
+th,td{text-align:right;padding:.5em .2em .5em .9em;border-bottom:1px solid var(--linha);font-weight:400}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+thead th{color:var(--apagada);font-size:.93em}
+tbody td{font-weight:600}
+ul{list-style:none;margin:10px 0 0;padding:0}
+#listaEngasgos li{display:grid;grid-template-columns:14px 3.6em 5.4em minmax(0,1fr);gap:.7em;align-items:baseline;padding:.45em 0;border-bottom:1px solid var(--linha)}
+#listaEngasgos i{width:11px;height:11px;border-radius:50%;background:var(--atencao);align-self:center}
+#listaEngasgos i.forte{border-radius:2px;background:var(--ruimMarca);transform:rotate(45deg)}
+#listaEngasgos b{font-weight:650;font-variant-numeric:tabular-nums}
+#confianca{margin-top:18px;padding:12px 16px;background:var(--caixa);border-radius:14px}
+.botoes{display:flex;gap:10px;flex-wrap:wrap;margin-block:18px 26px}
+#copiar{--c:var(--roxo)}#fechar{--c:var(--azul)}
+#listaHistorico button{display:grid;grid-template-columns:3.2em minmax(0,1.5fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:.8em;align-items:center;width:100%;text-align:left;font-weight:450;background:none;box-shadow:none;border-bottom:1px solid var(--linha);border-radius:0;padding:.6em 0}
+#listaHistorico button:hover{background:var(--caixa)}
+#listaHistorico button[aria-current=true]{font-weight:700;background:var(--caixa)}
+details{border-top:1px solid var(--linha);padding-block:16px}
+summary{cursor:pointer;font-weight:650;min-height:32px}
+details p{margin-top:.7em;max-width:44em}
+footer{padding-block:26px 40px}
+
+@media(max-width:940px){
+  #controles .dentro{grid-template-columns:minmax(0,1fr)}
+  #acao{width:100%;grid-area:auto;font-size:1.25em;border-radius:20px}
+  .duas{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  #colunas{grid-template-columns:minmax(0,1fr) auto}
+  #colunas .texto{grid-column:1/-1;grid-row:2}
+  #controles.rodando .dentro,.modos{grid-template-columns:minmax(0,1fr)}
+  .numeros{grid-template-columns:1fr 1fr}
+  .numeros div{border-left:0;padding:12px 0}
+  .numeros div:nth-child(n+3){border-top:1px solid var(--linha)}
+  .numeros div:nth-child(even){padding-left:14px;border-left:1px solid var(--linha)}
+  #listaHistorico button{grid-template-columns:2.9em minmax(0,1fr) auto}
+  #listaHistorico .some{display:none}
+  th,td{padding-left:.5em}table{font-size:.93em}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="dentro">
+  <h1>Teste de Partida</h1>
+  <form id="formServidor">
+    <button type="button" id="abrirServidor">Medindo <b id="qualServidor">…</b></button>
+    <span id="editar" hidden><label for="ip">Número do servidor</label> <input id="ip" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="15">
+    <button id="usar">Usar</button> <span>ou</span> <button type="button" data-empresa="gcore">G-Core</button> <button type="button" data-empresa="google">Google</button> <button type="button" id="cancelarServidor">Cancelar</button></span>
+    <span id="erroServidor" role="alert" hidden></span>
+  </form>
+</div></header>
+
+<div id="aviso" role="alert" hidden><div class="dentro"></div></div>
+
+<section id="placar" aria-live="off"><div class="dentro"><div id="vidro"><div id="colunas">
+  <div id="grande">–</div>
+  <div class="texto"><p id="frase">Ligando…</p><p id="detalhe"></p></div>
+  <div id="relogio"></div>
+</div><div id="andamento" hidden><i></i></div></div></div></section>
+
+<section id="controles"><div class="dentro">
+  <div class="escolha">
+    <span class="rotulo" id="rTempo">Tempo do teste</span>
+    <div class="tempo" role="group" aria-labelledby="rTempo">
+      <span id="atalhos" style="display:contents"></span>
+      <span class="passo"><button type="button" id="menos" class="espelho" aria-label="Diminuir 1 minuto">−</button><output id="minutos"></output><button type="button" id="mais" class="espelho" aria-label="Aumentar 1 minuto">+</button></span>
+    </div>
+  </div>
+  <div class="escolha">
+    <span class="rotulo" id="rModo">O que medir</span>
+    <div class="modos" role="radiogroup" aria-labelledby="rModo">
+      <label><input type="radio" name="modo" value="cheia"><b>Teste completo</b><span>Parado, baixando e enviando. Deixe esta página aberta. Gasta uns 0,5 GB por minuto.</span></label>
+      <label><input type="radio" name="modo" value="jogando"><b>Enquanto eu jogo</b><span>Só mede, não baixa nada. Abra em outro aparelho, deixe esta tela ligada e jogue no console.</span></label>
+    </div>
+  </div>
+  <p id="contando" hidden></p>
+  <button type="button" id="acao" class="espelho">Começar</button>
+</div></section>
+
+<main class="dentro">
+  <div class="numeros" id="numeros"></div>
+
+  <figure>
+    <figcaption><h2 id="tituloGrafico">Ping agora</h2>
+      <span class="chave"><i></i><span id="chave1"></span></span><span class="chave"><i class="dois"></i><span id="chave2"></span></span>
+      <span class="chave"><i class="leve"></i>engasgo leve</span><span class="chave"><i class="forte"></i>engasgo forte</span></figcaption>
+    <canvas id="grafico" tabindex="0" role="img" aria-label="Gráfico do ping ao longo do teste. Use as setas para andar no tempo."></canvas>
+    <div id="dica" hidden></div>
+  </figure>
+
+  <div id="resultado" hidden>
+    <div class="secao duas">
+      <section><h2>Números</h2><p class="apagado" id="deQuem"></p><div class="rola"><table id="tabela"><thead></thead><tbody></tbody></table></div></section>
+      <section><h2 id="tituloEngasgos">Engasgos</h2><p id="resumoEngasgos" class="apagado"></p><ul id="listaEngasgos"></ul>
+        <button type="button" id="todos" hidden style="margin-top:12px">Mostrar todos</button></section>
+    </div>
+    <p id="confianca"></p>
+    <div class="botoes"><button type="button" id="copiar" class="espelho">Copiar resumo</button><button type="button" id="fechar" class="espelho">Voltar ao ping ao vivo</button></div>
+  </div>
+
+  <section class="secao" id="historico" hidden><h2>Testes anteriores</h2><ul id="listaHistorico"></ul></section>
+
+  <section class="secao">
+    <details><summary>Como a nota é dada</summary>
+      <p>A nota final é a pior destas quatro. <span class="nota bom">A+</span> <span class="nota bom">A</span> excelente, <span class="nota atencao">B</span> <span class="nota atencao">C</span> atenção, <span class="nota ruim">D</span> <span class="nota ruim">F</span> ruim.</p>
+      <div class="rola"><table id="regras"></table></div>
+      <p>Engasgo leve é quando o ping passa 20 ms do normal. Engasgo forte é quando passa 50 ms, ou quando o servidor fica sem responder por quase meio segundo. O forte pesa 3 vezes mais. Em teste de menos de 3 minutos a conta é feita como se fossem 3, para um engasgo só não derrubar a nota.</p>
+    </details>
+    <details><summary>Como ele mede e o que ele não vê</summary>
+      <p>Quem mede é o navegador deste aparelho, sem precisar do notebook. Ele manda um pedido bem pequeno, 10 vezes por segundo, e conta o tempo da volta.</p>
+      <p>Navegador não consegue mandar ping no número exato do servidor do jogo. Por isso ele mede um vizinho: um servidor da mesma empresa, em São Paulo. Digite o número que o aplicativo do celular mostrou e ele escolhe o vizinho certo.</p>
+      <p>Ao mesmo tempo ele mede uma segunda empresa. Se as duas engasgam, o problema está na sua casa ou na operadora, e isso vale para a nota. Se só uma engasga, o problema é daquele servidor: aparece no resultado, mas não derruba a nota.</p>
+      <p>Ele não vê um problema só do servidor do jogo ou do caminho até ele. Para isso, use o programa do notebook. O número costuma dar um pouco diferente do ping do jogo, e o jitter um pouco maior, porque o navegador também balança. Pacote perdido aparece como engasgo.</p>
+      <p>Se você sair desta página, o console pausa a medida. Os testes ficam guardados só neste aparelho.</p>
+    </details>
+  </section>
+</main>
+<footer class="dentro apagado" id="rodape"></footer>
+
+<script>
+'use strict';
+/*contas*/
+const Contas = (() => {
+  const NOTAS = ['A+', 'A', 'B', 'C', 'D', 'F'];
+  const REGRAS = {
+    extra: { nome: 'Ping a mais com a internet cheia', limites: [2, 5, 15, 30, 60], u: ' ms' },
+    jitter: { nome: 'Jitter', limites: [2, 4, 8, 15, 30], u: ' ms' },
+    engasgos: { nome: 'Engasgos por minuto', limites: [0.2, 0.5, 1, 2, 4], u: '' },
+    perda: { nome: 'Sem resposta', limites: [0.1, 0.3, 1, 2, 4], u: '%' },
+  };
+  const LEVE = 20, FORTE = 50, ESPERA = 3000, RODADA = 60000;
+  const subir = a => a.slice().sort((x, y) => x - y);
+  const quantil = (o, p) => { if (!o.length) return NaN; const k = (o.length - 1) * p, i = Math.floor(k); return i + 1 < o.length ? o[i] + (o[i + 1] - o[i]) * (k - i) : o[i]; };
+  const media = a => a.length ? a.reduce((s, v) => s + v, 0) / a.length : NaN;
+  const degrau = (v, limites) => { let i = 0; while (i < limites.length && v > limites[i] + 1e-9) i++; return NOTAS[i]; };
+  const nivel = nota => ({ 'A+': 'bom', A: 'bom', B: 'atencao', C: 'atencao', D: 'ruim', F: 'ruim' })[nota] || '';
+
+  // [t, v, t, v...] em ordem de chegada -> em ordem de envio; v em ms, null quando não voltou
+  function serie(plana) {
+    const p = []; for (let i = 0; i + 1 < (plana || []).length; i += 2) p.push([plana[i], plana[i + 1] < 0 ? null : plana[i + 1] / 100]);
+    p.sort((a, b) => a[0] - b[0]);
+    return { t: p.map(x => x[0]), v: p.map(x => x[1]) };
+  }
+  function fases(dur, modo) {
+    if (modo !== 'cheia') return [{ tipo: 'comeco', de: 0, ate: dur / 2 }, { tipo: 'fim', de: dur / 2, ate: dur }];
+    const f = [];
+    for (let r = 0; r * RODADA < dur; r++) ['parado', 'baixando', 'enviando'].forEach((tipo, i) => f.push({ tipo, rodada: r, de: r * RODADA + i * 20000, ate: r * RODADA + (i + 1) * 20000 }));
+    return f;
+  }
+  const faseEm = (fs, t) => fs.find(f => t >= f.de && t < f.ate) || fs[fs.length - 1];
+
+  // Mbps segundo a segundo; diz se a internet estava cheia de verdade naquele segundo
+  function uso(carga, fs) {
+    const soma = { baixando: [], enviando: [] };
+    for (const [t, d, e] of carga || []) { const s = Math.floor(t / 1000); (soma.baixando[s] ||= []).push(d / 100); (soma.enviando[s] ||= []).push(e / 100); }
+    const seg = {}, tipico = {};
+    for (const k in soma) {
+      seg[k] = soma[k].map(media);
+      const v = []; for (const f of fs) if (f.tipo === k) for (let s = (f.de + ESPERA) / 1000; s < f.ate / 1000; s++) if (seg[k][s] !== undefined) v.push(seg[k][s]);
+      tipico[k] = quantil(subir(v), 0.75);
+    }
+    const cheia = (t, k) => { const v = seg[k]?.[Math.floor(t / 1000)]; return v !== undefined && v >= 2 && v >= tipico[k] * 0.5; };
+    return { cheia, velocidade: k => { const v = []; for (const f of fs) if (f.tipo === k) for (let s = (f.de + ESPERA) / 1000; s < f.ate / 1000; s++) if (cheia(s * 1000, k)) v.push(seg[k][s]); return media(v); } };
+  }
+
+  // Resume um conjunto de medidas; "blocos" de 1 segundo dão a margem de erro
+  function resumir(t, v) {
+    const ok = [], blocos = new Map(); let perdidas = 0, difs = 0, nd = 0;
+    for (let i = 0; i < t.length; i++) {
+      if (v[i] === null) { perdidas++; continue; }
+      ok.push(v[i]); const b = Math.floor(t[i] / 1000); blocos.has(b) ? blocos.get(b).push(v[i]) : blocos.set(b, [v[i]]);
+      if (i && v[i - 1] !== null && t[i] - t[i - 1] <= 250) { difs += Math.abs(v[i] - v[i - 1]); nd++; }
+    }
+    const o = subir(ok), m = media(ok), bs = [...blocos.values()].map(b => quantil(subir(b), 0.5)), mb = media(bs);
+    const erro = bs.length > 1 ? 1.96 * Math.sqrt(bs.reduce((s, x) => s + (x - mb) ** 2, 0) / (bs.length - 1) / bs.length) : NaN;
+    return { n: t.length, voltou: ok.length, perdidas, perda: t.length ? perdidas / t.length * 100 : NaN, meio: quantil(o, 0.5), media: m, p99: quantil(o, 0.99), min: o[0], max: o[o.length - 1],
+      jitter: nd ? difs / nd : NaN, jitterMedia: ok.length ? media(ok.map(x => Math.abs(x - m))) : NaN, erro };
+  }
+  const recorte = (s, f) => { const t = [], v = []; for (let i = 0; i < s.t.length; i++) if (f(s.t[i], s.v[i])) { t.push(s.t[i]); v.push(s.v[i]); } return resumir(t, v); };
+
+  function engasgos(s, normalEm, travou, roteador, internet) {
+    const lista = []; let a = null, seguidas = 0, descartadas = 0;
+    for (let i = 0; i < s.t.length; i++) {
+      const t = s.t[i], v = s.v[i], normal = normalEm(t);
+      seguidas = v === null ? seguidas + 1 : 0;
+      const pico = v !== null && v > normal + LEVE, sumiu = seguidas >= 2;
+      if (!pico && !sumiu) continue;
+      if (travou(t, v ?? 0)) { descartadas++; continue; }
+      if (!a || t - a.ate > 1000) lista.push(a = { de: sumiu ? s.t[i - 1] : t, ate: t, max: 0, extra: 0, sumiu: 0, pior: t });
+      a.ate = t; a.sumiu = Math.max(a.sumiu, seguidas);
+      if (pico && v > a.max) { a.max = v; a.extra = v - normal; a.pior = t; }
+    }
+    const nr = resumir(roteador.t, roteador.v).meio, ni = resumir(internet.t, internet.v).meio;
+    const subiu = (x, normal, folga, e) => { for (let i = 0; i < x.t.length; i++) if (x.t[i] >= e.de - 150 && x.t[i] <= e.ate + 250 && (x.v[i] === null || x.v[i] > normal + folga)) return true; return false; };
+    for (const e of lista) {
+      e.forte = e.extra > FORTE || e.sumiu >= 4;
+      e.onde = subiu(roteador, nr, 10, e) ? 'casa' : subiu(internet, ni, 12, e) ? 'operadora' : 'caminho';
+    }
+    return { lista, descartadas };
+  }
+
+  function analisarUm(d) {
+    const m = d.meta, ate = m.ate ?? m.dur, cheia = m.modo === 'cheia', fs = fases(m.dur, m.modo), carga = cheia ? uso(d.carga, fs) : null;
+    const jogo = serie(d.jogo), roteador = serie(d.roteador), internet = serie(d.internet), console_ = serie(d.console);
+    const travou = (t, v) => (d.travadas || []).some(([a, b]) => t <= b + 30 && t + v >= a - 30);
+    const total = recorte(jogo, () => true), grupos = {};
+    for (const tipo of cheia ? ['parado', 'baixando', 'enviando'] : ['comeco', 'fim'])
+      grupos[tipo] = recorte(jogo, t => { const f = faseEm(fs, t); return f.tipo === tipo && (!cheia || ((t >= f.de + ESPERA || (tipo === 'parado' && f.rodada === 0)) && (tipo === 'parado' || carga.cheia(t, tipo)))); });
+    if (cheia) for (const k of ['baixando', 'enviando']) {
+      const g = grupos[k], p = grupos.parado; g.velocidade = carga.velocidade(k);
+      g.extra = g.meio - p.meio; g.extraErro = Math.hypot(g.erro, p.erro);
+    }
+    const normalEm = t => { if (!cheia) return total.meio; const g = grupos[faseEm(fs, t).tipo]; return g.voltou > 20 ? g.meio : grupos.parado.voltou ? grupos.parado.meio : total.meio; };
+    const eng = engasgos(jogo, normalEm, travou, roteador, internet), minutos = Math.max(ate, 1) / 60000;
+    const leves = eng.lista.filter(e => !e.forte).length, fortes = eng.lista.length - leves;
+
+    const itens = {}, ruins = k => { const v = Object.values(grupos).map(g => g[k]).filter(Number.isFinite); return v.length ? Math.max(...v) : NaN; };
+    if (cheia) { const x = ['baixando', 'enviando'].map(k => grupos[k].extra).filter(Number.isFinite); itens.extra = x.length ? Math.max(0, ...x) : NaN; }
+    itens.jitter = ruins('jitter'); itens.engasgos = (leves + 3 * fortes) / Math.max(3, minutos);   /* teste curto: um engasgo só não derruba a nota */ itens.perda = total.perda;
+    const notas = {}; for (const k in itens) notas[k] = Number.isFinite(itens[k]) ? degrau(itens[k], REGRAS[k].limites) : null;
+    const mudo = total.n > 10 && total.voltou / total.n < 0.05;
+    let nota = '-', pesou = null;
+    if (!mudo && total.voltou > 50) for (const k in notas) if (notas[k] && (nota === '-' || NOTAS.indexOf(notas[k]) > NOTAS.indexOf(nota))) { nota = notas[k]; pesou = k; }
+
+    // até onde dá para confiar
+    const porque = []; let grau = 2; const cai = (g, txt) => { grau = Math.min(grau, g); porque.push(txt); };
+    if (m.via === 'navegador') cai(1, 'quem mede é o navegador; pelo notebook a conta é mais exata');
+    if (ate < 120000) cai(ate < 30000 ? 0 : 1, 'o teste foi curto, então um engasgo só já pesa muito');
+    if (total.n < ate / 100 * 0.9) cai(0, 'faltaram medidas');
+    if (eng.descartadas) cai(1, 'o aparelho travou por um instante e essas medidas foram descartadas');
+    if (cheia) for (const [k, nome] of [['baixando', 'baixando'], ['enviando', 'enviando']]) {
+      const esperado = fs.filter(f => f.tipo === k).reduce((s, f) => s + Math.max(0, Math.min(ate, f.ate) - f.de - ESPERA), 0) / 100;
+      if (esperado > 0 && grupos[k].n < esperado * 0.7) cai(grupos[k].n < esperado * 0.3 ? 0 : 1, `a internet não ficou cheia o tempo todo na parte "${nome}"`);
+    }
+    return { nota, nivel: nivel(nota), notas, itens, pesou, mudo, total, grupos, engasgos: eng.lista, leves, fortes, descartadas: eng.descartadas, minutos, fases: fs,
+      console: resumir(console_.t, console_.v), roteador: resumir(roteador.t, roteador.v), confianca: ['baixa', 'média', 'alta'][grau], porque };
+  }
+  /* Só na versão online. O navegador não mede o servidor do jogo, mede dois vizinhos (G-Core e Google).
+     O que acontece na casa ou na operadora aparece nos dois; o que acontece só em um deles não é da conexão. */
+  function analisar(d) {
+    const a = analisarUm(d), b = analisarUm({ ...d, jogo: d.roteador, roteador: d.jogo });
+    a.sozinhos = 0; a.extras = { baixando: a.grupos.baixando?.extra, enviando: a.grupos.enviando?.extra }; a.outroMudo = b.mudo || b.total.voltou <= 50; a.caminhoRuim = false;
+    if (a.mudo || a.outroMudo) { if (a.outroMudo && !a.mudo && a.total.voltou > 50) a.porque.push('a segunda empresa não respondeu para comparar'); return a; }
+    const menor = (x, y) => Number.isFinite(x) && Number.isFinite(y) ? Math.min(x, y) : Number.isFinite(x) ? x : y;
+    for (const k in a.extras) a.extras[k] = menor(a.extras[k], b.grupos[k]?.extra);
+    // Pico nas duas ao mesmo tempo: é da conexão. Pico solto: só conta se a outra também teve soltos (perda de pacote cai ora em uma, ora em outra).
+    const tamanho = e => e.extra + e.sumiu * 100, solto = r => r.engasgos.filter(e => e.onde !== 'casa').sort((x, y) => tamanho(x) - tamanho(y)), sa = solto(a), n = Math.min(sa.length, solto(b).length);
+    for (const e of sa.slice(0, n)) e.onde = 'solto';
+    a.sozinhos = sa.length - n; a.engasgos = a.engasgos.filter(e => e.onde === 'casa' || e.onde === 'solto');
+    a.fortes = a.engasgos.filter(e => e.forte).length; a.leves = a.engasgos.length - a.fortes;
+    const so = a.itens.jitter;
+    if ('extra' in a.itens) { const x = Object.values(a.extras).filter(Number.isFinite); a.itens.extra = x.length ? Math.max(0, ...x) : NaN; }
+    a.itens.jitter = menor(a.itens.jitter, b.itens.jitter); a.itens.perda = menor(a.itens.perda, b.itens.perda); a.itens.engasgos = (a.leves + 3 * a.fortes) / Math.max(3, a.minutos);
+    a.caminhoRuim = a.sozinhos / Math.max(3, a.minutos) > 4 || (so > 8 && so > a.itens.jitter + 5);
+    a.nota = '-'; a.pesou = null; for (const k in a.itens) a.notas[k] = Number.isFinite(a.itens[k]) ? degrau(a.itens[k], REGRAS[k].limites) : null;
+    if (a.total.voltou > 50) for (const k in a.notas) if (a.notas[k] && (a.nota === '-' || NOTAS.indexOf(a.notas[k]) > NOTAS.indexOf(a.nota))) { a.nota = a.notas[k]; a.pesou = k; }
+    a.nivel = nivel(a.nota); return a;
+  }
+  return { NOTAS, REGRAS, LEVE, FORTE, serie, fases, faseEm, resumir, analisar, degrau, nivel, quantil, media };
+})();
+/*fim contas*/
+
+{
+const $ = id => document.getElementById(id);
+const nf = (v, c = 1) => Number.isFinite(v) ? (Math.abs(v) < 0.5 / 10 ** c ? 0 : v).toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c }) : '–';
+const mais = (v, c = 0) => Number.isFinite(v) ? (v >= -0.5 / 10 ** c ? '+' : '−') + nf(Math.abs(v), c) : '–';
+const hora = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const muitos = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
+const espera = ms => new Promise(r => setTimeout(r, ms));
+const criar = (tag, texto, classe) => { const e = document.createElement(tag); if (texto !== undefined) e.textContent = texto; if (classe) e.className = classe; return e; };
+const guardado = { ler: k => { try { return localStorage.getItem(k); } catch { return null; } }, por: (k, v) => { try { localStorage.setItem(k, v); } catch { } } };
+let eu; const veio = /^#([a-f0-9]{12}),(\d{1,2}),(cheia|jogando)$/.exec(location.hash); if (veio) { eu = veio[1]; guardado.por('minutos', veio[2]); guardado.por('modo', veio[3]); try { sessionStorage.id = eu; } catch { } history.replaceState(null, '', '/'); }
+if (!eu) try { eu = sessionStorage.id; } catch { } if (!eu) { eu = Array.from(crypto.getRandomValues(new Uint8Array(6)), b => b.toString(16).padStart(2, '0')).join(''); try { sessionStorage.id = eu; } catch { } }
+
+const ONDE = { casa: 'na sua casa ou na operadora', solto: 'solto, e a outra empresa também teve', caminho: 'só nesse servidor' };
+const COLUNA = { parado: 'Parado', baixando: 'Baixando', enviando: 'Enviando', comeco: '1ª metade', fim: '2ª metade' };
+const FRASES = { 'A+': 'Excelente para jogar', A: 'Ótima para jogar', B: 'Atenção: pequenas oscilações', C: 'Atenção: conexão instável', D: 'Ruim para jogar online', F: 'Muito ruim para jogar online', '-': 'O servidor não respondeu' };
+
+const VERSAO = '1.0.0';
+/* ---------- motor da versão online: faz no navegador o que o programa do notebook faz ----------
+   Um navegador não consegue mandar ping comum. Aqui ele manda um pedido bem pequeno, 10 vezes por
+   segundo, para um servidor "vizinho" do jogo (mesma empresa, em São Paulo) e conta o tempo da volta. */
+const VIZINHOS = {
+  gcore: { nome: 'G-Core', url: 'https://sp3-speedtest.tools.gcore.com/apple-touch-icon.png', renova: true },
+  google: { nome: 'Google', url: 'https://www.gstatic.com/generate_204' },
+};
+// De qual empresa é o número que o aplicativo do celular mostrou.
+function empresaDoNumero(ip) {
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(ip); if (!m) return null;
+  const [a, b, c, d] = m.slice(1).map(Number); if ([a, b, c, d].some(x => x > 255) || !a) return null;
+  if ((a === 78 && b === 111) || (a === 92 && (b === 223 || b === 38)) || (a === 81 && b === 28)) return 'gcore';
+  if ((a === 34 && b < 192) || (a === 35 && b >= 184 && b <= 247)) return 'google';
+  return 'outra';
+}
+
+const Motor = (() => {
+  // Quem mede fica separado da tela (em um "worker"), para o desenho não atrapalhar a conta.
+  const SONDA = `
+    let vez = 0;
+    const op = { method: 'HEAD', mode: 'no-cors', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' };
+    // A G-Core renova a cópia do arquivo a cada minuto e segura por meio segundo a conexão que pediu na hora da troca.
+    // Um pedido que não conta vai na frente, por outra conexão (credentials diferente), e leva esse atraso no lugar da medida.
+    const renovar = a => fetch(a.url, { ...op, credentials: 'include', signal: AbortSignal.timeout(3000) }).catch(() => {});
+    const dormir = ms => new Promise(r => setTimeout(r, ms));
+    onmessage = async e => {
+      const minha = ++vez, { alvos, cada } = e.data; if (!alvos) return;
+      let caixa = alvos.map(() => []), travadas = [];
+      const relogio = () => performance.timeOrigin + performance.now();
+      const um = async (k, guardar) => {
+        const t = relogio(); let v = -1;
+        try { await fetch(alvos[k].url, { ...op, signal: AbortSignal.timeout(1000) }); v = relogio() - t; } catch { }
+        if (guardar && minha === vez) caixa[k].push(t, v);
+      };
+      for (let i = 0; i < 3 && minha === vez; i++) { alvos.forEach(a => a.renova && renovar(a)); await dormir(8); await Promise.all(alvos.map((_, k) => um(k, false))); }   // abre a conexão antes de contar
+      const z = relogio(); let ultimo = z;
+      for (let n = 0; minha === vez; n++) {
+        const hora = z + n * cada, falta = hora - relogio();
+        if (falta > 0) await dormir(falta);
+        if (minha !== vez) return;
+        const agora = relogio(), atraso = agora - hora;
+        if (atraso > 60) travadas.push([hora - cada, agora]);                       // o aparelho travou: essas medidas não valem
+        if (atraso > cada) n = Math.floor((agora - z) / cada);                      // não corre atrás do tempo perdido
+        alvos.forEach((a, k) => { if (n % a.passo) return; if (a.renova) { renovar(a); setTimeout(um, 8, k, true); } else um(k, true); });
+        if (agora - ultimo > 240) { ultimo = agora; postMessage({ caixa, travadas }); caixa = alvos.map(() => []); travadas = []; }
+      }
+    };`;
+  const zero = performance.timeOrigin + performance.now(), agora = () => performance.timeOrigin + performance.now() - zero;
+  const sessao = Math.random().toString(36).slice(2), sonda = new Worker(URL.createObjectURL(new Blob([SONDA], { type: 'text/javascript' })));
+  let medidas = [novo(), novo()], carga = [], travadas = [], teste = null, bytes = null, tela = null, ligada = false, mexeu = performance.now();
+  let alvo = VIZINHOS[guardado.ler('alvo')] ? guardado.ler('alvo') : 'gcore', numero = guardado.ler('numero') || '';
+  function novo() { return { base: 0, p: [] }; }
+  const correndo = () => !!teste && !teste.arquivo;
+
+  sonda.onmessage = ({ data }) => {
+    data.caixa.forEach((c, k) => { for (let i = 0; i < c.length; i += 2) medidas[k].p.push(Math.round(c[i] - zero), c[i + 1] < 0 ? -1 : Math.max(1, Math.round(c[i + 1] * 100))); });
+    for (const [a, b] of data.travadas) travadas.push([Math.round(a - zero), Math.round(b - zero)]);
+    if (!correndo()) {   // sem teste, guarda só o último minuto e pouco
+      const corte = agora() - 75000;
+      for (const m of medidas) { let i = 0; while (i < m.p.length && m.p[i] < corte) i += 2; if (i > 200) { m.p.splice(0, i); m.base += i; } }
+      travadas = travadas.filter(x => x[1] > corte); carga = carga.filter(x => x[0] > corte);
+    }
+  };
+  function ligar() {
+    if (ligada) return; ligada = true; const outro = alvo === 'gcore' ? 'google' : 'gcore';
+    sonda.postMessage({ cada: 100, alvos: [{ ...VIZINHOS[alvo], passo: 1 }, { ...VIZINHOS[outro], passo: 1 }] });
+  }
+  function desligar() { ligada = false; sonda.postMessage({}); }
+  // Sem teste e sem ninguém mexendo por 10 minutos (ou com a página escondida), descansa.
+  const descansar = () => !correndo() && (document.hidden || performance.now() - mexeu > 600000);
+  setInterval(() => { descansar() ? ligada && desligar() : ligar(); }, 1000);
+  for (const n of ['pointerdown', 'pointermove', 'keydown', 'scroll']) addEventListener(n, () => { mexeu = performance.now(); if (!document.hidden) ligar(); }, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { mexeu = performance.now(); ligar(); if (correndo()) acesa(true); } });
+  async function acesa(sim) { try { if (sim) tela = await navigator.wakeLock?.request('screen'); else { await tela?.release(); tela = null; } } catch { } }
+
+  /* testes guardados neste aparelho */
+  const LISTA = 'testes', lista = () => { try { return JSON.parse(guardado.ler(LISTA)) || []; } catch { return []; } };
+  function guardar(nome, dados) {
+    let l = [{ arquivo: nome, meta: dados.meta, resumo: null }, ...lista()].slice(0, 20); const texto = JSON.stringify(dados);
+    for (;;) {
+      for (let i = localStorage.length - 1; i >= 0; i--) { const k = localStorage.key(i); if (k.startsWith('teste-') && !l.some(x => x.arquivo === k)) localStorage.removeItem(k); }
+      try { localStorage.setItem(nome, texto); localStorage.setItem(LISTA, JSON.stringify(l)); return; } catch { if (l.length < 2) return; l = l.slice(0, -1); }   // sem espaço: apaga o mais antigo
+    }
+  }
+  let ultimo = null;
+  function acabar() {
+    const t = teste, z = t.inicio, fim = t.fim, corta = m => { const p = []; for (let i = 0; i < m.p.length; i += 2) if (m.p[i] >= z && m.p[i] < fim) p.push(m.p[i] - z, m.p[i + 1]); return p; };
+    const d = new Date(t.quando), n = x => String(x).padStart(2, '0'), nome = `teste-${d.getFullYear()}${n(d.getMonth() + 1)}${n(d.getDate())}-${n(d.getHours())}${n(d.getMinutes())}${n(d.getSeconds())}`;
+    const dados = { meta: { versao: VERSAO, quando: d.toISOString(), dur: t.dur, ate: Math.max(1, Math.round(fim - z)), modo: t.modo, servidor: qual(), empresa: alvo, via: 'navegador' },
+      jogo: corta(medidas[0]), roteador: corta(medidas[1]), internet: [], console: [], carga: carga.filter(c => c[0] >= z && c[0] < fim).map(c => [c[0] - z, c[1], c[2]]), travadas: travadas.filter(x => x[1] >= z && x[0] < fim).map(x => [x[0] - z, x[1] - z]) };
+    ultimo = { nome, dados }; guardar(nome, dados); t.arquivo = nome; bytes = null; mexeu = performance.now(); acesa(false);
+  }
+  const qual = () => VIZINHOS[alvo].nome + ' São Paulo' + (numero ? ', vizinho do ' + numero : '');
+
+  const rotas = {
+    '/vivo'(q) {
+      const x = agora();
+      if (correndo()) {
+        if (teste.fim < 0 && x >= teste.inicio + teste.dur) teste.fim = teste.inicio + teste.dur;
+        if (teste.fim >= 0 && x > teste.fim + 1300) acabar();
+      }
+      if (correndo() && q.has('b')) {
+        const b = +q.get('b'), e = +q.get('e'), s = bytes ? (x - bytes[0]) / 1000 : 0;
+        if (s > .05) carga.push([Math.round(x), Math.round((b - bytes[1]) * 8e-4 / s), Math.round((e - bytes[2]) * 8e-4 / s)]);
+        if (!bytes || s > .05) bytes = [x, b, e];
+      }
+      const de = q.get('i').split(',').map(Number);
+      const s = medidas.map((m, k) => { let i = Math.max(0, de[k] - m.base); if (de[k] < 0) { const corte = correndo() ? teste.inicio : x - 61000; while (i < m.p.length && m.p[i] < corte) i += 2; } return [m.base + m.p.length, ...m.p.slice(i)]; });
+      return { agora: x, sessao, versao: VERSAO, servidor: qual(), empresa: alvo, numero, via: navigator.onLine === false ? 'nenhuma' : 'navegador', pausado: !ligada, teste: teste && { ...teste, dono: true }, s, carga, travadas };
+    },
+    '/comecar'(q) {
+      if (correndo()) return { erro: 'rodando' };
+      mexeu = performance.now(); ligar(); acesa(true); bytes = null; carga = []; travadas = travadas.slice(-20);
+      teste = { inicio: Math.round(agora()) + 400, dur: q.get('min') * 60000, fim: -1, modo: q.get('modo'), arquivo: null, quando: Date.now() + 400 }; return { ok: true };
+    },
+    '/parar'() { if (correndo() && teste.fim < 0) teste.fim = Math.max(teste.inicio + 1, Math.min(Math.round(agora()), teste.inicio + teste.dur)); return { ok: true }; },
+    '/servidor'(q) {
+      if (correndo()) return { erro: 'rodando' };
+      const ip = (q.get('ip') || '').trim(), nova = q.get('empresa') || empresaDoNumero(ip);
+      if (!nova) return { erro: 'numero' }; if (!VIZINHOS[nova]) return { erro: 'outra' };
+      const mudou = nova !== alvo; alvo = nova; numero = q.get('empresa') ? '' : ip; guardado.por('alvo', alvo); guardado.por('numero', numero);
+      if (mudou || teste) { medidas = medidas.map(m => ({ base: m.base + m.p.length, p: [] })); carga = []; travadas = []; teste = null; if (ligada) { desligar(); ligar(); } }
+      return { ok: true };
+    },
+    '/historico': () => lista(),
+    '/teste'(q) { const a = q.get('a'); if (ultimo?.nome === a) return ultimo.dados; try { return JSON.parse(guardado.ler(a)); } catch { return null; } },
+    '/resumo'(q, corpo) { const l = lista(), x = l.find(x => x.arquivo === q.get('a')); if (x) { x.resumo = JSON.parse(corpo); guardado.por(LISTA, JSON.stringify(l)); } return { ok: true }; },
+  };
+  return { pedir: async (caminho, o = {}) => { const u = new URL(caminho, 'http://aqui'), r = rotas[u.pathname](u.searchParams, o.body); return { ok: r !== null, json: async () => r }; } };
+})();
+const pedir = Motor.pedir;
+const outraEmpresa = () => VIZINHOS[est.empresa === 'gcore' ? 'google' : 'gcore'].nome;
+
+/* ---------- escolhas ---------- */
+let minutos = Math.min(60, Math.max(1, +guardado.ler('minutos') || 16)), modo = guardado.ler('modo') === 'jogando' ? 'jogando' : 'cheia';
+for (const n of [1, 2, 5, 16]) { const b = criar('button', n + ' min'); b.type = 'button'; b.className = 'espelho'; b.dataset.n = n; b.onclick = () => tempo(n); $('atalhos').append(b); }
+function tempo(n) {
+  minutos = Math.min(60, Math.max(1, n)); guardado.por('minutos', minutos); $('minutos').textContent = minutos + ' min';
+  for (const b of $('atalhos').children) b.setAttribute('aria-pressed', +b.dataset.n === minutos);
+  if (!rodando()) pintarPlacar();
+}
+$('menos').onclick = () => tempo(minutos - 1); $('mais').onclick = () => tempo(minutos + 1);
+for (const r of document.getElementsByName('modo')) { r.checked = r.value === modo; r.onchange = () => { modo = r.value; guardado.por('modo', modo); }; }
+
+/* ---------- conversa com o motor ---------- */
+let est = null, desvio = 0, perdidos = 0, visto = null, analise = null, ultimaConta = 0, jaVi = null;
+let indices = [-1, -1, -1, -1], vivo = novo(), cargaViva = [], travadas = [];
+function novo() { return [0, 1, 2, 3].map(() => ({ t: [], v: [] })); }
+const agora = () => performance.now() + desvio;
+const rodando = () => !!est?.teste && !est.teste.arquivo;
+const mandar = caminho => pedir(caminho, { method: 'POST' }).then(r => r.json());
+
+function entrar(s, plana) {
+  for (let i = 1; i + 1 < plana.length; i += 2) {
+    const t = plana[i], v = plana[i + 1] < 0 ? null : plana[i + 1] / 100; let k = s.t.length;
+    while (k && s.t[k - 1] > t) k--;
+    s.t.splice(k, 0, t); s.v.splice(k, 0, v);
+  }
+}
+async function puxar() {
+  const q = new URLSearchParams({ i: indices.join(), id: eu });
+  if (rodando() && est.teste.dono) { q.set('b', carga.baixou); q.set('e', carga.enviou); }
+  const antes = performance.now(), r = await pedir('/vivo?' + q, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+  const j = await r.json(), depois = performance.now();
+  if (est && (est.sessao !== j.sessao || est.servidor !== j.servidor || (j.teste && j.teste.inicio !== est.teste?.inicio))) {   // programa reaberto, outro servidor ou teste novo: começa limpo
+    const limpo = est.sessao !== j.sessao; if (limpo) { visto = null; }
+    indices = [-1, -1, -1, -1]; vivo = novo(); cargaViva = []; travadas = []; analise = null; est = j; desvio = j.agora - (antes + depois) / 2; return;
+  }
+  desvio = j.agora - (antes + depois) / 2; est = j;
+  j.s.forEach((p, k) => { indices[k] = p[0]; entrar(vivo[k], p); });
+  const u = cargaViva.length ? cargaViva[cargaViva.length - 1][0] : -1; for (const c of j.carga) if (c[0] > u) cargaViva.push(c);
+  travadas = rodando() ? juntar(travadas, j.travadas) : j.travadas;
+  if (!rodando()) for (const s of vivo) { let n = 0; while (n < s.t.length && s.t[n] < j.agora - 62000) n++; if (n > 50) { s.t.splice(0, n); s.v.splice(0, n); } }
+}
+function juntar(a, b) { const u = a.length ? a[a.length - 1][0] : -1; return a.concat(b.filter(x => x[0] > u)); }
+async function laco() {
+  for (;;) {
+    try { await puxar(); perdidos = 0; await cuidar(); } catch (e) { if (++perdidos > 3) desligar(); }
+    avisar(); await espera(perdidos ? 1000 : 300);
+  }
+}
+async function cuidar() {
+  const t = est.teste;
+  if (rodando()) {
+    if (visto) { visto = null; }
+    jaVi = null; const passou = agora() - t.inicio;
+    if (t.dono && t.modo === 'cheia' && t.fim < 0 && passou >= 0 && passou < t.dur) ligar(Contas.faseEm(Contas.fases(t.dur, t.modo), passou).tipo); else desligar();
+    if (performance.now() - ultimaConta > 900) { ultimaConta = performance.now(); analise = Contas.analisar(dadosVivos()); }
+  } else {
+    desligar();
+    if (t?.arquivo && jaVi !== t.arquivo) { jaVi = t.arquivo; if (t.arquivo !== 'erro') await ver(t.arquivo); await historico(); }
+  }
+  tela();
+}
+const plana = (s, zero, ate) => { const p = []; for (let i = 0; i < s.t.length; i++) if (s.t[i] >= zero && s.t[i] < ate) p.push(s.t[i] - zero, s.v[i] === null ? -1 : Math.round(s.v[i] * 100)); return p; };
+function dadosVivos() {
+  const t = est.teste, z = t.inicio, fim = z + t.dur, [jogo, roteador, internet, console_] = vivo.map(s => plana(s, z, fim));
+  return { meta: { dur: t.dur, ate: Math.min(t.dur, Math.max(1, agora() - z)), modo: t.modo, via: est.via }, jogo, roteador, internet, console: console_, carga: cargaViva.map(c => [c[0] - z, c[1], c[2]]), travadas: travadas.map(x => [x[0] - z, x[1] - z]) };
+}
+function avisar() {
+  let a = '';
+  if (perdidos > 2) a = 'A página se perdeu. Recarregue para continuar.';
+  else if (est?.via === 'nenhuma') a = 'Este aparelho está sem internet.';
+  else if (rodando() && est.teste.dono && est.teste.modo === 'cheia' && carga.recusas > 8) a = 'O servidor que enche a internet recusou agora. O teste continua, mas a parte de baixar e enviar pode não valer. Tente de novo em alguns minutos.';
+  $('aviso').hidden = !a; $('aviso').firstElementChild.textContent = a;
+}
+
+/* ---------- encher a internet (só no teste completo) ---------- */
+const carga = { tipo: null, baixou: 0, enviou: 0, parar: null, recusas: 0 };
+let pacote = null;
+function ligar(tipo) {
+  if (carga.tipo === tipo) return;
+  desligar(); carga.tipo = tipo; if (tipo === 'parado') return;
+  const c = carga.parar = new AbortController();
+  if (tipo === 'enviando' && !pacote) { const x = new Uint8Array(4 << 20); for (let i = 0; i < x.length; i += 65536) crypto.getRandomValues(x.subarray(i, i + 65536)); pacote = new Blob([x]); }
+  for (let i = 0; i < 6; i++) (tipo === 'baixando' ? baixar : enviar)(c.signal);
+}
+function desligar() { carga.parar?.abort(); carga.parar = null; carga.tipo = null; }
+async function baixar(sinal) {
+  while (!sinal.aborted) try {
+    const r = await fetch('https://speed.cloudflare.com/__down?bytes=25000000', { cache: 'no-store', signal: sinal });
+    if (!r.ok) { carga.recusas++; await espera(1500); continue; }
+    carga.recusas = 0; const l = r.body.getReader();
+    for (let p; !(p = await l.read()).done;) carga.baixou += p.value.length;
+  } catch { if (!sinal.aborted) { carga.recusas++; await espera(700); } }
+}
+async function enviar(sinal) {
+  while (!sinal.aborted) await new Promise(pronto => {
+    const x = new XMLHttpRequest(); let foi = 0; x.open('POST', 'https://speed.cloudflare.com/__up');
+    x.upload.onprogress = e => { carga.enviou += e.loaded - foi; foi = e.loaded; };
+    const parar = () => x.abort(); sinal.addEventListener('abort', parar, { once: true });
+    x.onloadend = () => { sinal.removeEventListener('abort', parar); if (x.status === 200) { carga.recusas = 0; pronto(); } else if (sinal.aborted) pronto(); else { carga.recusas++; setTimeout(pronto, 1000); } };
+    x.send(pacote);
+  });
+}
+
+/* ---------- tela ---------- */
+function pintarPlacar() {
+  if (!est) return;
+  const p = $('placar'), g = $('grande'), t = est.teste; let classe = '', grande, u = '', frase, detalhe, rel, relSub, parte = null;
+  if (visto) {
+    const r = visto.r; classe = r.nivel; grande = r.nota === '-' ? '?' : r.nota; frase = FRASES[r.nota]; detalhe = explicar(r); rel = hora(visto.d.meta.ate); relSub = visto.d.meta.ate < visto.d.meta.dur ? 'parado antes do fim' : 'de teste';
+  } else {
+    const s = vivo[0], z = agora() - 10000, tt = [], vv = []; for (let i = s.t.length - 1; i >= 0 && s.t[i] > z; i--) { tt.unshift(s.t[i]); vv.unshift(s.v[i]); }
+    const ult = vv.slice(-5).filter(v => v !== null), ruim = Contas.resumir(tt, vv), normal = rodando() && analise ? analise.total.meio : Contas.resumir(s.t, s.v).meio;
+    grande = ult.length ? nf(Contas.quantil(ult.slice().sort((a, b) => a - b), .5), 0) : '–'; u = 'ms';
+    const o = vivo[1], to = [], vo = []; for (let i = o.t.length - 1; i >= 0 && o.t[i] > z; i--) { to.unshift(o.t[i]); vo.unshift(o.v[i]); }
+    const outro = Contas.resumir(to, vo), calado = tt.length > 20 && !ruim.voltou, compara = outro.voltou > 10 && !calado, pico = Math.min(ruim.max - normal, compara ? outro.max - outro.meio : Infinity);
+    if (compara) { ruim.perda = Math.min(ruim.perda, outro.perda); ruim.jitter = Math.min(ruim.jitter, outro.jitter); }
+    if (tt.length < 10) frase = 'Medindo…';
+    else if (calado) { classe = 'ruim'; frase = 'O servidor não responde'; }
+    else if (ruim.perda > 10 || pico > Contas.FORTE || ruim.jitter > 15) { classe = 'ruim'; frase = 'Engasgou agora'; }
+    else if (ruim.perda > 1.5 || pico > Contas.LEVE || ruim.jitter > 4) { classe = 'atencao'; frase = 'Atenção: instável agora'; }
+    else { classe = 'bom'; frase = 'Conexão estável'; }
+    if (rodando()) {
+      const passou = Math.min(t.dur, Math.max(0, agora() - t.inicio)); parte = passou / t.dur; rel = hora(t.dur - passou); relSub = 'para terminar';
+      if (t.modo === 'cheia') { const f = Contas.faseEm(Contas.fases(t.dur, t.modo), passou), c = cargaViva[cargaViva.length - 1], vel = f.tipo === 'parado' || !c ? '' : ' a ' + nf(c[f.tipo === 'baixando' ? 1 : 2] / 100, 0) + ' Mbps'; detalhe = `Rodada ${f.rodada + 1} de ${t.dur / 60000}: ${f.tipo}${vel}.`; }
+      else detalhe = 'Pode jogar no console. Deixe esta tela ligada.';
+      if (t.fim >= 0) { detalhe = 'Fazendo as contas…'; }
+    } else { detalhe = calado ? 'Confira a internet deste aparelho.' : est.pausado ? 'Descansando. Mexa na página para voltar a medir.' : 'Tempo de ida e volta até São Paulo, ao vivo.'; rel = minutos + ':00'; relSub = 'de teste'; }
+  }
+  if (!visto && est.pausado && !rodando()) { classe = ''; frase = 'Medida em pausa'; }
+  p.className = classe; g.textContent = grande; if (u) g.append(criar('small', u));
+  $('frase').textContent = frase; $('detalhe').textContent = detalhe; $('relogio').textContent = rel; $('relogio').append(criar('small', relSub));
+  $('andamento').hidden = parte === null; if (parte !== null) $('andamento').firstElementChild.style.width = parte * 100 + '%';
+}
+function explicar(r) {
+  if (r.nota === '-') return r.mudo ? (r.outroMudo ? 'Confira a internet deste aparelho e tente de novo.' : 'Troque a empresa no botão lá de cima e tente de novo.') : 'Foram poucas medidas para dar uma nota.';
+  const x = [], n = r.engasgos.length;
+  if (r.nota !== 'A+' && r.pesou) x.push('O que mais pesou: ' + { extra: 'o ping sobe quando a internet está cheia', jitter: 'o jitter', engasgos: 'os engasgos', perda: 'pedidos sem resposta' }[r.pesou] + '.');
+  if (!n) x.push('Nenhum engasgo.');
+  else x.push(`${muitos(n, 'engasgo', 'engasgos')} em ${hora(r.minutos * 60000)}, na sua casa ou na operadora.`);
+  if (r.caminhoRuim) x.push('O caminho até a ' + VIZINHOS[(visto ? visto.d.meta.empresa : est.empresa)].nome + ' está agitado agora.');
+  return x.join(' ');
+}
+function pintarNumeros() {
+  const caixa = $('numeros'), r = visto ? visto.r : rodando() ? analise : null, itens = [];
+  const por = (nome, valor, u, nota) => itens.push({ nome, valor, u, nota });
+  if (r) {
+    if (r.grupos.baixando) { por('Baixando', mais(Math.max(0, r.extras.baixando)), 'ms', visto && Number.isFinite(r.extras.baixando) ? Contas.degrau(Math.max(0, r.extras.baixando), Contas.REGRAS.extra.limites) : 0); por('Enviando', mais(Math.max(0, r.extras.enviando)), 'ms', visto && Number.isFinite(r.extras.enviando) ? Contas.degrau(Math.max(0, r.extras.enviando), Contas.REGRAS.extra.limites) : 0); }
+    else por('Ping do meio', nf(r.total.meio), 'ms');
+    por('Jitter', nf(r.itens.jitter), 'ms', visto && r.notas.jitter); por('Engasgos', String(r.engasgos.length), r.fortes ? muitos(r.fortes, 'forte', 'fortes') : '', visto && r.notas.engasgos); por('Sem resposta', nf(r.itens.perda), '%', visto && r.notas.perda);
+  } else {
+    const s = Contas.resumir(vivo[0].t, vivo[0].v);
+    por('Ping do meio', nf(s.meio), 'ms'); por('Jitter', nf(s.jitter), 'ms'); por('Maior pico', nf(s.max, 0), 'ms'); por('Sem resposta', nf(s.perda), '%');
+  }
+  caixa.replaceChildren(...itens.map(i => { const d = criar('div'), n = criar('span', i.nome), b = criar('b', i.valor); if (i.nota) n.append(criar('i', i.nota, 'nota ' + Contas.nivel(i.nota))); if (i.u) b.append(criar('small', i.u)); d.append(n, b); return d; }));
+}
+function tela() {
+  const r = rodando(); $('controles').classList.toggle('rodando', r); $('contando').hidden = !r;
+  if (r) $('contando').textContent = est.teste.modo === 'cheia' ? 'Deixe esta página aberta até o fim.' : 'Deixe esta tela ligada até o fim.';
+  $('acao').textContent = r ? 'Parar' : visto ? 'Testar de novo' : 'Começar'; $('acao').classList.toggle('parar', r); $('acao').disabled = r && est.teste.fim >= 0;
+  $('qualServidor').textContent = VIZINHOS[est.empresa].nome + ' São Paulo'; $('chave1').textContent = VIZINHOS[est.empresa].nome; $('chave2').textContent = outraEmpresa() + ' (para comparar)'; $('abrirServidor').disabled = r;
+  $('resultado').hidden = !visto; $('tituloGrafico').textContent = visto ? 'O teste inteiro' : r ? 'O teste até agora' : 'Último minuto';
+  $('rodape').textContent = `Medindo pelo navegador deste aparelho. Versão online ${est.versao}`;
+  pintarPlacar(); pintarNumeros(); desenhar();
+}
+
+/* ---------- resultado ---------- */
+async function ver(arquivo) {
+  const r = await pedir('/teste?a=' + encodeURIComponent(arquivo), { cache: 'no-store' }); if (!r.ok) return;
+  const d = await r.json(), a = Contas.analisar(d);
+  visto = { arquivo, d, r: a, jogo: Contas.serie(d.jogo), roteador: Contas.serie(d.roteador) }; tudo = false; marcar = null;
+  pintarResultado(); tela(); marcarHistorico();
+  const x = { nota: a.nota, ping: a.total.meio, jitter: a.itens.jitter, engasgos: a.engasgos.length, fortes: a.fortes, perda: a.itens.perda, baixando: a.extras.baixando, enviando: a.extras.enviando }, s = {};
+  for (const k in x) if (typeof x[k] === 'string') s[k] = x[k]; else if (Number.isFinite(x[k])) s[k] = +x[k].toFixed(2);
+  pedir('/resumo?a=' + arquivo, { method: 'POST', body: JSON.stringify(s) }).catch(() => { });
+}
+let tudo = false;
+function pintarResultado() {
+  const { d, r } = visto, gs = Object.keys(r.grupos), linha = (nome, f, dica) => { const tr = criar('tr'), th = criar('th', nome); if (dica) th.title = dica; tr.append(th, ...gs.map(k => criar('td', f(r.grupos[k], k)))); return tr; };
+  const topo = criar('tr'); topo.append(criar('th', 'em ms'), ...gs.map(k => criar('th', COLUNA[k]))); $('tabela').tHead.replaceChildren(topo);
+  const ls = [linha('Ping do meio', g => nf(g.meio)), linha('Ping médio', g => nf(g.media))];
+  if (r.grupos.baixando) ls.push(linha('A mais que parado', (g, k) => k === 'parado' ? '' : mais(g.extra, 1) + (Number.isFinite(g.extraErro) ? ' ±' + nf(g.extraErro) : '')));
+  ls.push(linha('Jitter', g => nf(g.jitter), 'Quanto o ping muda de uma medida para a outra, em média'), linha('Jitter (conta do Waveform)', g => nf(g.jitterMedia), 'Distância média até o ping médio'), linha('P99', g => nf(g.p99), '99 de cada 100 medidas ficam abaixo disto'), linha('Maior pico', g => nf(g.max)), linha('Sem resposta (%)', g => nf(g.perda, 2)));
+  if (r.grupos.baixando) ls.push(linha('Velocidade (Mbps)', (g, k) => k === 'parado' ? '' : nf(g.velocidade, 0)));
+  $('tabela').tBodies[0].replaceChildren(...ls);
+  const e = r.engasgos; $('resumoEngasgos').textContent = !e.length ? 'Nenhum na sua conexão.' : `${muitos(r.leves, 'leve', 'leves')} e ${muitos(r.fortes, 'forte', 'fortes')}.` + (tudo || e.length <= 8 ? '' : ' Estes são os 8 maiores.');
+  const mostrar = tudo ? e : e.slice().sort((a, b) => (b.extra + b.sumiu * 100) - (a.extra + a.sumiu * 100)).slice(0, 8).sort((a, b) => a.de - b.de);
+  $('listaEngasgos').replaceChildren(...mostrar.map(x => { const li = criar('li'); li.append(criar('i', undefined, x.forte ? 'forte' : ''), criar('span', hora(x.pior)), criar('b', x.max ? nf(x.max, 0) + ' ms' : 'sumiu'), criar('span', (x.forte ? 'Forte, ' : 'Leve, ') + ONDE[x.onde], 'apagado')); return li; }));
+  $('todos').hidden = tudo || e.length <= 8;
+  $('deQuem').textContent = 'Só da ' + VIZINHOS[d.meta.empresa].nome + '. Os quadros do alto e a nota usam o que as duas empresas sentiram juntas.';
+  if (r.sozinhos) $('resumoEngasgos').textContent += ` Fora isso, ${muitos(r.sozinhos, 'pico', 'picos')} só na ${VIZINHOS[d.meta.empresa].nome}, que não ${r.sozinhos > 1 ? 'entram' : 'entra'} na nota.`;
+  $('confianca').textContent = `Confiança da medida: ${r.confianca}. ${r.total.n.toLocaleString('pt-BR')} medidas, margem de erro ${r.total.erro < 0.1 ? 'menor que 0,1' : 'de ±' + nf(r.total.erro)} ms.` + (r.porque.length ? ' Motivo: ' + r.porque.join('; ') + '.' : '') + '';
+}
+$('todos').onclick = () => { tudo = true; pintarResultado(); };
+$('fechar').onclick = () => { visto = null; marcarHistorico(); tela(); scrollTo(0, 0); };
+$('copiar').onclick = async () => {
+  const { d, r } = visto, m = d.meta, l = [`Teste de Partida: nota ${r.nota} (${FRASES[r.nota]})`, `${new Date(m.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}, ${hora(m.ate)} de teste, servidor ${m.servidor}`, `Ping do meio ${nf(r.total.meio)} ms, jitter ${nf(r.itens.jitter)} ms, sem resposta ${nf(r.itens.perda, 2)}%`];
+  if (r.grupos.baixando) l.push(`Baixando ${mais(r.extras.baixando, 1)} ms a ${nf(r.grupos.baixando.velocidade, 0)} Mbps, enviando ${mais(r.extras.enviando, 1)} ms a ${nf(r.grupos.enviando.velocidade, 0)} Mbps`);
+  l.push(`Engasgos: ${r.leves} leves e ${r.fortes} fortes`, `Confiança: ${r.confianca}`);
+  const texto = l.join('\n'); let ok = false;
+  try { await navigator.clipboard.writeText(texto); ok = true; } catch { const a = criar('textarea', texto); a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch { } a.remove(); }
+  $('copiar').textContent = ok ? 'Copiado' : 'Não deu para copiar'; setTimeout(() => $('copiar').textContent = 'Copiar resumo', 2000);
+};
+
+/* ---------- testes anteriores ---------- */
+async function historico() {
+  const l = await (await pedir('/historico', { cache: 'no-store' })).json(); $('historico').hidden = !l.length;
+  $('listaHistorico').replaceChildren(...l.map(x => {
+    const li = criar('li'), b = criar('button'), r = x.resumo, m = x.meta; b.type = 'button'; b.dataset.a = x.arquivo;
+    b.append(criar('i', r ? r.nota : '…', 'nota ' + (r ? Contas.nivel(r.nota) : '')), criar('span', new Date(m.quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ', ' + hora(m.ate)),
+      criar('span', m.modo === 'cheia' ? 'completo' : 'jogando', 'apagado some'), criar('span', r?.jitter !== undefined ? 'jitter ' + nf(r.jitter) : '', 'apagado some'), criar('span', r ? muitos(r.engasgos ?? 0, 'engasgo', 'engasgos') : '', 'apagado'));
+    b.onclick = async () => { if (rodando()) return; await ver(x.arquivo); scrollTo(0, 0); }; li.append(b); return li;
+  })); marcarHistorico();
+}
+function marcarHistorico() { for (const b of document.querySelectorAll('#listaHistorico button')) b.setAttribute('aria-current', b.dataset.a === visto?.arquivo); }
+
+/* ---------- botões ---------- */
+$('acao').onclick = async () => {
+  if (!est) return; $('acao').disabled = true;
+  try { if (rodando()) await mandar('/parar'); else { carga.recusas = 0; await mandar(`/comecar?min=${minutos}&modo=${modo}&id=${eu}`); visto = null; marcarHistorico(); scrollTo(0, 0); } } catch { perdidos = 3; avisar(); }
+  $('acao').disabled = false;
+};
+const editar = sim => { $('editar').hidden = !sim; $('abrirServidor').hidden = sim; $('erroServidor').hidden = true; if (sim) { $('ip').value = est.numero; $('ip').focus(); $('ip').select(); } };
+$('abrirServidor').onclick = () => est && editar(true); $('cancelarServidor').onclick = () => editar(false);
+for (const b of document.querySelectorAll('[data-empresa]')) b.onclick = async () => { const r = await mandar('/servidor?empresa=' + b.dataset.empresa); if (r.ok) { visto = null; editar(false); marcarHistorico(); } };
+$('formServidor').onsubmit = async e => {
+  e.preventDefault(); if ($('editar').hidden) return;
+  let r; try { r = await mandar('/servidor?ip=' + encodeURIComponent($('ip').value.trim())); } catch { r = { erro: 'contato' }; }
+  if (r.ok) { visto = null; editar(false); marcarHistorico(); return; }
+  $('erroServidor').hidden = false; $('erroServidor').textContent = r.erro === 'rodando' ? 'Espere o teste terminar para trocar.' : r.erro === 'outra' ? 'Ainda não conheço a empresa desse número. Escolha G-Core ou Google.' : 'Esse número não parece certo. Exemplo: 78.111.102.69';
+};
+
+/* ---------- gráfico ---------- */
+const tela2d = $('grafico'), g = tela2d.getContext('2d'); let cores = null, marcar = null, quadro = null;
+const lerCores = () => { const s = getComputedStyle(document.documentElement), c = {}; for (const k of ['fundo', 'tinta', 'apagada', 'linha', 'caixa', 'faixa', 'serie', 'serie2', 'atencao', 'ruimMarca']) c[k] = s.getPropertyValue('--' + k).trim(); cores = c; };
+const olhoTamanho = new ResizeObserver(() => est && desenhar()); olhoTamanho.observe(tela2d);
+
+function desenhar() {
+  if (!cores) lerCores();
+  const L = tela2d.clientWidth, A = tela2d.clientHeight, dpr = window.devicePixelRatio || 1; if (!L) return;
+  if (tela2d.width !== Math.round(L * dpr) || tela2d.height !== Math.round(A * dpr)) { tela2d.width = Math.round(L * dpr); tela2d.height = Math.round(A * dpr); }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, L, A);
+  const letra = Math.max(13, Math.min(17, L / 75)); g.font = `${letra}px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif`; g.lineJoin = g.lineCap = 'round';
+  const teste = visto || rodando(), r = visto ? visto.r : analise, t = visto ? null : est.teste;
+  let jogo, rot, z, t0, t1, fs = null, dur;
+  if (visto) { jogo = visto.jogo; rot = visto.roteador; z = 0; t0 = 0; t1 = visto.d.meta.ate; dur = visto.d.meta.dur; fs = visto.d.meta.modo === 'cheia' ? r.fases : null; }
+  else if (teste) { jogo = vivo[0]; rot = vivo[1]; z = t.inicio; t0 = 0; dur = t.dur; t1 = Math.min(dur, Math.max(60000, agora() - z)); fs = t.modo === 'cheia' ? Contas.fases(dur, 'cheia') : null; }
+  else { jogo = vivo[0]; rot = vivo[1]; z = agora() - 60000; t0 = 0; t1 = 60000; }
+  const normal = r && teste ? r.total.meio : Contas.quantil(jogo.v.filter(v => v !== null).sort((a, b) => a - b), .5);
+  let alto = 0; for (let i = 0; i < jogo.t.length; i++) if (jogo.v[i] > alto && jogo.t[i] >= z + t0) alto = jogo.v[i];
+  const alvo = Math.max(60, (normal || 0) * 1.7, Math.min(alto * 1.12, Math.max(200, (normal || 0) * 4))), passo = alvo <= 100 ? 20 : alvo <= 250 ? 50 : 100, topo = Math.ceil(alvo / passo) * passo;
+  const x0 = letra * 2.6, x1 = L - 8, y0 = 20, y1 = A - letra * 1.9, X = q => x0 + (q - z - t0) / (t1 - t0) * (x1 - x0), Y = v => y1 - Math.min(v, topo) / topo * (y1 - y0);
+
+  if (fs) for (const f of fs) {   // faixas: baixando e enviando
+    if (f.tipo === 'parado' || f.de >= t1) continue; const a = X(z + f.de), b = X(z + Math.min(f.ate, t1));
+    g.fillStyle = cores.faixa; g.fillRect(a + 1, y0, b - a - 2, y1 - y0);
+    g.fillStyle = cores.apagada; g.textAlign = 'center'; const nome = b - a > letra * 5.6 ? (f.tipo === 'baixando' ? '↓ baixando' : '↑ enviando') : f.tipo === 'baixando' ? '↓' : '↑'; if (b - a > letra) g.fillText(nome, (a + b) / 2, y0 - 6);
+  }
+  g.lineWidth = 1; g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let v = 0; v <= topo; v += passo) { const y = Math.round(Y(v)) + .5; g.strokeStyle = cores.linha; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y); g.stroke(); g.fillStyle = cores.apagada; g.fillText(v, x0 - 8, y); }
+  g.textBaseline = 'alphabetic'; const passos = [5, 10, 15, 30, 60, 120, 180, 240, 300, 600].map(s => s * 1000), pt = passos.find(p => (x1 - x0) / ((t1 - t0) / p) > letra * 5) || 600000;
+  if (teste) for (let q = 0; q <= t1 + 1; q += pt) { const x = X(z + q); g.textAlign = q === 0 ? 'left' : x > x1 - letra * 2 ? 'right' : 'center'; g.fillText(hora(q), x, A - 5); }
+  else { g.textAlign = 'left'; g.fillText('há 1 minuto', x0, A - 5); g.textAlign = 'right'; g.fillText('agora', x1, A - 5); }
+
+  linha(rot, cores.serie2, 1.5); linha(jogo, cores.serie, 2);
+  function linha(s, cor, grossa) {   // por coluna de pixel: do menor ao maior, sem esconder pico nenhum
+    const larg = Math.ceil(x1 - x0), cols = new Map(); let i0 = 0;
+    for (let i = i0; i < s.t.length; i++) {
+      if (s.t[i] < z + t0 || s.t[i] > z + t1) continue; const c = Math.round((X(s.t[i]) - x0)), k = cols.get(c);
+      if (s.v[i] === null) { if (!k) cols.set(c, { falta: true }); continue; }
+      if (!k || k.falta && k.a === undefined) cols.set(c, { a: s.v[i], b: s.v[i], soma: s.v[i], n: 1 }); else { k.a = Math.min(k.a, s.v[i]); k.b = Math.max(k.b, s.v[i]); k.soma += s.v[i]; k.n++; }
+    }
+    g.strokeStyle = cor; g.globalAlpha = .4; g.lineWidth = 1; g.beginPath(); for (const [c, k] of cols) if (k.n > 1 && k.b - k.a > .3) { g.moveTo(x0 + c, Y(k.a)); g.lineTo(x0 + c, Y(k.b)); } g.stroke();
+    g.globalAlpha = 1; g.lineWidth = grossa; g.beginPath(); let solta = true, ant = -99; const salto = Math.max(6, (x1 - x0) / (t1 - t0) * 700);
+    for (const [c, k] of [...cols].sort((a, b) => a[0] - b[0])) { if (k.a === undefined) { solta = true; continue; } const y = Y(k.n > 2 ? k.soma / k.n : k.b); solta || c - ant > salto ? g.moveTo(x0 + c, y) : g.lineTo(x0 + c, y); solta = false; ant = c; }
+    g.stroke();
+  }
+  const eng = teste && r ? r.engasgos : []; let fimRotulo = -99;
+  const grandes = new Set(eng.slice().sort((a, b) => b.extra - a.extra).slice(0, 6));
+  for (const e of eng) {
+    const x = X(z + e.pior), y = Math.max(y0 + 6, e.max ? Y(e.max) : y0 + 6), n = e.forte ? 6.5 : 5; g.fillStyle = cores.fundo; bola(x, y, n + 2, e.forte); g.fillStyle = e.forte ? cores.ruimMarca : cores.atencao; bola(x, y, n, e.forte);
+    const txt = e.max ? nf(e.max, 0) : 'sumiu', w = g.measureText(txt).width;
+    if (grandes.has(e) && x + 10 > fimRotulo && x + 12 + w < x1) { g.fillStyle = cores.tinta; g.textAlign = 'left'; g.fillText(txt, x + 11, y + letra * .35); fimRotulo = x + 16 + w; }
+  }
+  function bola(x, y, n, losango) { g.beginPath(); if (losango) { g.moveTo(x, y - n); g.lineTo(x + n, y); g.lineTo(x, y + n); g.lineTo(x - n, y); g.closePath(); } else g.arc(x, y, n, 0, 7); g.fill(); }
+  if (!visto) { let i = jogo.t.length - 1; while (i >= 0 && jogo.v[i] === null) i--; if (i >= 0 && jogo.t[i] <= z + t1) { const x = X(jogo.t[i]), y = Y(jogo.v[i]); g.fillStyle = cores.fundo; bola(x, y, 7); g.fillStyle = cores.serie; bola(x, y, 5); } }
+  quadro = { x0, x1, y0, y1, t0, t1, z, jogo, rot, X, Y, fs, eng, teste }; dica();
+}
+function dica() {
+  const d = $('dica'), q = quadro; if (marcar === null || !q || !q.jogo.t.length) { d.hidden = true; return; }
+  const alvo = q.z + q.t0 + marcar * (q.t1 - q.t0), perto = s => { let a = 0, b = s.t.length - 1; while (a < b) { const m = (a + b) >> 1; s.t[m] < alvo ? a = m + 1 : b = m; } return a && alvo - s.t[a - 1] < s.t[a] - alvo ? a - 1 : a; };
+  const e = q.eng.find(e => Math.abs(q.X(q.z + e.pior) - q.X(alvo)) < 9), i = perto(q.jogo), k = perto(q.rot), t = e ? e.pior : q.jogo.t[i] - q.z, v = e ? e.max || null : q.jogo.v[i], x = q.X(q.z + t);
+  g.strokeStyle = cores.tinta; g.lineWidth = 1; g.beginPath(); g.moveTo(x, q.y0); g.lineTo(x, q.y1); g.stroke();
+  d.replaceChildren(criar('b', v === null ? 'não voltou' : nf(v) + ' ms'), criar('br'), document.createTextNode((q.teste ? 'aos ' + hora(t) : 'há ' + Math.max(0, Math.round((60000 - t) / 1000)) + ' s') + (q.fs ? ', ' + Contas.faseEm(q.fs, t).tipo : '')), criar('br'), document.createTextNode(e ? (e.forte ? 'Engasgo forte, ' : 'Engasgo leve, ') + ONDE[e.onde] : outraEmpresa() + ' ' + (q.rot.t.length && q.rot.v[k] !== null ? nf(q.rot.v[k]) + ' ms' : '–')));
+  d.hidden = false; const w = d.offsetWidth, dentro = tela2d.offsetLeft; d.style.transform = `translate(${Math.round(Math.max(0, Math.min(tela2d.clientWidth - w, x > (q.x0 + q.x1) / 2 ? x - w - 14 : x + 14)) + dentro)}px,${tela2d.offsetTop + q.y0 + 6}px)`;
+}
+const apontar = e => { if (!quadro) return; const x = e.clientX - tela2d.getBoundingClientRect().left; marcar = Math.min(1, Math.max(0, (x - quadro.x0) / (quadro.x1 - quadro.x0))); desenhar(); };
+tela2d.addEventListener('pointermove', apontar); tela2d.addEventListener('pointerdown', apontar);
+tela2d.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { marcar = null; if (est) desenhar(); } });
+tela2d.addEventListener('keydown', e => { const p = { ArrowLeft: -.01, ArrowRight: .01 }[e.key]; if (p) { e.preventDefault(); marcar = Math.min(1, Math.max(0, (marcar ?? .5) + p)); desenhar(); } else if (e.key === 'Escape') { marcar = null; desenhar(); } });
+tela2d.addEventListener('blur', () => { marcar = null; if (est) desenhar(); });
+
+/* ---------- começar ---------- */
+const topoRegras = criar('tr'); topoRegras.append(criar('th', 'Até'), ...Contas.NOTAS.slice(0, 5).map(n => { const th = criar('th'); th.append(criar('i', n, 'nota ' + Contas.nivel(n))); return th; }));
+$('regras').append(topoRegras, ...Object.values(Contas.REGRAS).map(x => { const tr = criar('tr'); tr.append(criar('th', x.nome), ...x.limites.map(l => criar('td', l.toLocaleString('pt-BR') + x.u))); return tr; }));
+tempo(minutos); historico().catch(() => { }); laco();
+}
+</script>
+</body>
+</html>
