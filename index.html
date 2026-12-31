@@ -347,6 +347,7 @@ const Contas = (() => {
 
     // até onde dá para confiar
     const porque = []; let grau = 2; const cai = (g, txt) => { grau = Math.min(grau, g); porque.push(txt); };
+    if (m.oculto) cai(1, 'o roteador não mostrou o servidor desta partida, então a medida é da sua internet até outro servidor');
     if (m.ponto) cai(1, 'o servidor não responde ao ping, então a medida é do ponto mais perto dele que responde');
     if (m.via === 'navegador') cai(1, 'quem mede é o navegador; pelo notebook a conta é mais exata');
     if (ate < 120000) cai(ate < 30000 ? 0 : 1, 'o teste foi curto, então um engasgo só já pesa muito');
@@ -435,7 +436,7 @@ const ONDE = { casa: 'na sua casa ou na operadora', solto: 'solto, e a outra emp
 const COLUNA = { parado: 'Parado', baixando: 'Baixando', enviando: 'Enviando', comeco: '1ª metade', fim: '2ª metade' };
 const FRASES = { 'A+': 'Excelente para jogar', A: 'Ótima para jogar', B: 'Atenção: pequenas oscilações', C: 'Atenção: conexão instável', D: 'Ruim para jogar online', F: 'Muito ruim para jogar online', '-': 'O servidor não respondeu' };
 
-const VERSAO = '1.1.0';
+const VERSAO = '1.1.1';
 /* ---------- motor da versão online: faz no navegador o que o programa do notebook faz ----------
    Um navegador não consegue mandar ping comum. Aqui ele manda um pedido bem pequeno, 10 vezes por
    segundo, para um servidor "vizinho" do jogo (mesma empresa, em São Paulo) e conta o tempo da volta. */
@@ -694,7 +695,7 @@ function pintarPlacar() {
   if (!est) return;
   const p = $('placar'), g = $('grande'), t = est.teste; let classe = '', grande, u = '', frase, detalhe, rel, relSub, parte = null;
   if (visto) {
-    const r = visto.r; classe = r.nivel; grande = r.nota === '-' ? '?' : r.nota; frase = FRASES[r.nota]; detalhe = explicar(r); rel = hora(visto.d.meta.ate); relSub = visto.d.meta.ate < visto.d.meta.dur ? 'parado antes do fim' : 'de teste';
+    const r = visto.r; classe = r.nivel; grande = r.nota === '-' ? '?' : r.nota; frase = FRASES[r.nota]; detalhe = explicar(r); rel = hora(visto.d.meta.ate); relSub = visto.d.meta.auto ? 'de partida' : visto.d.meta.ate < visto.d.meta.dur ? 'parado antes do fim' : 'de teste';
   } else {
     const s = vivo[0], z = agora() - 10000, tt = [], vv = []; for (let i = s.t.length - 1; i >= 0 && s.t[i] > z; i--) { tt.unshift(s.t[i]); vv.unshift(s.v[i]); }
     const ult = vv.slice(-5).filter(v => v !== null), ruim = Contas.resumir(tt, vv), normal = rodando() && analise ? analise.total.meio : Contas.resumir(s.t, s.v).meio;
@@ -711,6 +712,7 @@ function pintarPlacar() {
       const passou = Math.min(t.dur, Math.max(0, agora() - t.inicio)); parte = passou / t.dur; rel = hora(t.dur - passou); relSub = 'para terminar';
       if (t.modo === 'cheia') { const f = Contas.faseEm(Contas.fases(t.dur, t.modo), passou), c = cargaViva[cargaViva.length - 1], vel = f.tipo === 'parado' || !c ? '' : ' a ' + nf(c[f.tipo === 'baixando' ? 1 : 2] / 100, 0) + ' Mbps'; detalhe = `Minuto ${f.rodada + 1} de ${t.dur / 60000}: ${f.tipo}${vel}.`; }
       else detalhe = 'Pode jogar no console. Deixe esta tela ligada.';
+      if (t.auto) { parte = null; rel = hora(passou); relSub = 'de partida'; detalhe = 'Começou sozinho com a partida e termina sozinho.'; }
       if (t.fim >= 0) { detalhe = 'Fazendo as contas…'; }
     } else { detalhe = calado ? 'Confira a internet deste aparelho.' : est.pausado ? 'Descansando. Mexa na página para voltar a medir.' : 'Tempo de ida e volta até São Paulo, ao vivo.'; rel = minutos + ':00'; relSub = 'de teste'; }
   }
@@ -784,7 +786,7 @@ function pintarResultado() {
 $('todos').onclick = () => { tudo = true; pintarResultado(); };
 $('fechar').onclick = () => { visto = null; marcarHistorico(); tela(); scrollTo(0, 0); };
 $('copiar').onclick = async () => {
-  const { d, r } = visto, m = d.meta, l = [`Teste de Partida: nota ${r.nota} (${FRASES[r.nota]})`, `${new Date(m.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}, ${hora(m.ate)} de teste, servidor ${m.servidor}`, `Ping do meio ${nf(r.total.meio)} ms, jitter ${nf(r.itens.jitter)} ms, sem resposta ${nf(r.itens.perda, 2)}%`];
+  const { d, r } = visto, m = d.meta, l = [`Teste de Partida: nota ${r.nota} (${FRASES[r.nota]})`, `${new Date(m.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}, ${hora(m.ate)} de teste, ${m.oculto ? 'medido até' : 'servidor'} ${m.servidor}${m.firma ? ' (' + m.firma + ')' : ''}`, `Ping do meio ${nf(r.total.meio)} ms, jitter ${nf(r.itens.jitter)} ms, sem resposta ${nf(r.itens.perda, 2)}%`];
   if (r.grupos.baixando) l.push(`Baixando ${mais(Math.max(0, r.extras.baixando), 1)} ms a ${nf(r.grupos.baixando.velocidade, 0)} Mbps, enviando ${mais(Math.max(0, r.extras.enviando), 1)} ms a ${nf(r.grupos.enviando.velocidade, 0)} Mbps`);
   l.push(`Engasgos: ${muitos(r.leves, 'leve', 'leves')} e ${muitos(r.fortes, 'forte', 'fortes')}`, `Confiança: ${r.confianca}`);
   for (const x of Contas.diagnostico(r, m)) l.push(`${x.titulo}. ${x.texto}`);
@@ -799,7 +801,7 @@ async function historico() {
   $('listaHistorico').replaceChildren(...l.map(x => {
     const li = criar('li'), b = criar('button'), r = x.resumo, m = x.meta; b.type = 'button'; b.dataset.a = x.arquivo;
     b.append(criar('i', r ? r.nota : '…', 'nota ' + (r ? Contas.nivel(r.nota) : '')), criar('span', new Date(m.quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ', ' + hora(m.ate)),
-      criar('span', m.modo === 'cheia' ? 'completo' : 'jogando', 'apagado some'), criar('span', r?.jitter !== undefined ? 'jitter ' + nf(r.jitter) : '', 'apagado some'), criar('span', r ? muitos(r.engasgos ?? 0, 'engasgo', 'engasgos') : '', 'apagado'));
+      criar('span', m.auto ? 'partida' : m.modo === 'cheia' ? 'completo' : 'jogando', 'apagado some'), criar('span', r?.jitter !== undefined ? 'jitter ' + nf(r.jitter) : '', 'apagado some'), criar('span', r ? muitos(r.engasgos ?? 0, 'engasgo', 'engasgos') : '', 'apagado'));
     b.onclick = async () => { if (rodando()) return; await ver(x.arquivo); scrollTo(0, 0); }; li.append(b); return li;
   })); marcarHistorico();
 }
