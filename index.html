@@ -122,6 +122,7 @@ ul{list-style:none;margin:10px 0 0;padding:0}
 #listaEngasgos i{width:11px;height:11px;border-radius:50%;background:var(--atencao);align-self:center}
 #listaEngasgos i.forte{border-radius:2px;background:var(--ruimMarca);transform:rotate(45deg)}
 #listaEngasgos b{font-weight:650;font-variant-numeric:tabular-nums}
+#diagnostico li{padding:.6em 0 .6em 1em;border-left:5px solid var(--bom);margin-bottom:8px}#diagnostico li.atencao{border-color:var(--atencao)}#diagnostico li.ruim{border-color:var(--ruimMarca)}#diagnostico b{display:block}
 #confianca{margin-top:18px;padding:12px 16px;background:var(--caixa);border-radius:14px}
 .botoes{display:flex;gap:10px;flex-wrap:wrap;margin-block:18px 26px}
 #copiar{--c:var(--roxo)}#fechar{--c:var(--azul)}
@@ -206,6 +207,7 @@ footer{padding-block:26px 40px}
   </figure>
 
   <div id="resultado" hidden>
+    <section class="secao"><h2>Por que essa nota</h2><ul id="diagnostico"></ul></section>
     <div class="secao duas">
       <section><h2>Números</h2><p class="apagado" id="deQuem"></p><div class="rola"><table id="tabela"><thead></thead><tbody></tbody></table></div></section>
       <section><h2 id="tituloEngasgos">Engasgos</h2><p id="resumoEngasgos" class="apagado"></p><ul id="listaEngasgos"></ul>
@@ -345,6 +347,7 @@ const Contas = (() => {
 
     // até onde dá para confiar
     const porque = []; let grau = 2; const cai = (g, txt) => { grau = Math.min(grau, g); porque.push(txt); };
+    if (m.ponto) cai(1, 'o servidor não responde ao ping, então a medida é do ponto mais perto dele que responde');
     if (m.via === 'navegador') cai(1, 'quem mede é o navegador; pelo notebook a conta é mais exata');
     if (ate < 120000) cai(ate < 30000 ? 0 : 1, 'o teste foi curto, então um engasgo só já pesa muito');
     if (total.n < ate / 100 * 0.9) cai(0, 'faltaram medidas');
@@ -354,7 +357,34 @@ const Contas = (() => {
       if (esperado > 0 && grupos[k].n < esperado * 0.7) cai(grupos[k].n < esperado * 0.3 ? 0 : 1, `a internet não ficou cheia o tempo todo na parte "${nome}"`);
     }
     return { nota, nivel: nivel(nota), notas, itens, pesou, mudo, total, grupos, engasgos: eng.lista, leves, fortes, descartadas: eng.descartadas, minutos, fases: fs,
-      console: resumir(console_.t, console_.v), roteador: resumir(roteador.t, roteador.v), confianca: ['baixa', 'média', 'alta'][grau], porque };
+      console: resumir(console_.t, console_.v), internet: resumir(internet.t, internet.v), roteador: resumir(roteador.t, roteador.v), confianca: ['baixa', 'média', 'alta'][grau], porque };
+  }
+  // Em palavras simples: por que deu essa nota, onde está o problema e o que fazer.
+  function diagnostico(r, m) {
+    const n = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }), site = m.via === 'navegador', d = [];
+    const por = (nivel, titulo, texto) => d.push({ nivel, titulo, texto });
+    if (r.nota === '-') { por('ruim', 'Sem nota', r.mudo ? 'O servidor não respondeu a quase nenhum pedido.' : 'Foram poucas medidas.'); return d; }
+    const fala = { extra: v => 'O ping sobe ' + n(v) + ' ms quando a internet está cheia.', jitter: v => 'O ping balança ' + n(v) + ' ms de uma medida para a outra.',
+      engasgos: () => r.engasgos.length + (r.engasgos.length === 1 ? ' engasgo' : ' engasgos') + ' no teste' + (r.fortes ? ', ' + r.fortes + (r.fortes === 1 ? ' forte.' : ' fortes.') : '.'), perda: v => n(v) + '% das medidas não voltaram.' };
+    for (const k in r.notas) if (r.notas[k] && !['A+', 'A'].includes(r.notas[k])) por(nivel(r.notas[k]), REGRAS[k].nome + ': nota ' + r.notas[k], fala[k](r.itens[k]));
+    if (!d.length) por('bom', 'Por que ' + r.nota, 'Ping a mais, jitter, engasgos e pacotes perdidos estão todos na faixa ótima ou excelente.');
+
+    const conta = o => r.engasgos.filter(e => o.includes(e.onde)).length, vezes = x => x + (x === 1 ? ' engasgo' : ' engasgos'), antes = d.length;
+    const tremido = ['jitter', 'perda'].some(k => r.notas[k] && !['A+', 'A'].includes(r.notas[k]));
+    const casaTreme = !site && (r.roteador.jitter > 2.5 || r.roteador.perda > 0.5), operadoraTreme = !site && !casaTreme && tremido && (r.internet.jitter > 4 || r.internet.perda > 0.5);
+    if (r.itens.extra > 5) por(r.itens.extra > 30 ? 'ruim' : 'atencao', 'Onde: na fila da sua internet', 'Quando alguém baixa ou envia, os dados fazem fila. No roteador, ligue o controle de fila (QoS) com o limite um pouco abaixo da sua velocidade.');
+    if (site) {
+      const meus = conta(['casa', 'solto']);
+      if (meus || tremido) por('atencao', 'Onde: na sua casa ou na operadora', (meus ? vezes(meus) + (meus === 1 ? ' apareceu' : ' apareceram') + ' nas duas empresas ao mesmo tempo. ' : 'As duas empresas sentiram o mesmo. ') + 'Use cabo no console e reinicie o modem. O programa do notebook separa casa de operadora.');
+      if (r.sozinhos || r.caminhoRuim) por('atencao', 'Onde: no caminho até o servidor medido', 'Só um dos dois servidores sentiu. Não é a sua conexão.');
+    } else {
+      const c = conta(['casa']), o = conta(['operadora']), s = conta(['caminho']);
+      if (c || casaTreme) por('ruim', 'Onde: dentro da sua casa', 'Entre o notebook e o roteador' + (c ? ': ' + vezes(c) + '.' : ' o sinal está balançando.') + (m.via === 'wifi' ? ' O notebook estava no Wi-Fi: ligue o cabo e teste de novo.' : ' Troque o cabo ou a porta do roteador.'));
+      if (o || operadoraTreme) por('atencao', 'Onde: na operadora', (o ? vezes(o) + ' que a internet inteira sentiu. ' : 'A internet inteira está balançando. ') + 'Reinicie o modem. Se repetir, mande este resultado para a operadora.');
+      if (s || (tremido && !casaTreme && !operadoraTreme && !o)) por('atencao', 'Onde: no caminho até o servidor do jogo', (s ? vezes(s) + ' só no caminho dele. ' : 'Sua casa e a internet estão calmas. ') + 'Não depende de você: tente outro horário ou outro servidor.');
+    }
+    if (d.length === antes) por('bom', 'Onde está ruim', 'Nenhum lugar: não achei problema na sua casa, na operadora nem no caminho.');
+    return d;
   }
   /* Só na versão online. O navegador não mede o servidor do jogo, mede dois vizinhos (G-Core e Google).
      O que acontece na casa ou na operadora aparece nos dois; o que acontece só em um deles é do caminho até ele. */
@@ -385,7 +415,7 @@ const Contas = (() => {
     a.caminhoRuim = a.sozinhos / Math.max(3, a.minutos) > 2 || (so > 8 && so > a.itens.jitter + 5);
     a.nivel = nivel(a.nota); if (a.caminhoRuim && a.nivel === 'bom') a.nivel = 'atencao'; return a;
   }
-  return { NOTAS, REGRAS, LEVE, FORTE, serie, fases, faseEm, resumir, analisar, degrau, nivel, quantil, media };
+  return { diagnostico, NOTAS, REGRAS, LEVE, FORTE, serie, fases, faseEm, resumir, analisar, degrau, nivel, quantil, media };
 })();
 /*fim contas*/
 
@@ -405,7 +435,7 @@ const ONDE = { casa: 'na sua casa ou na operadora', solto: 'solto, e a outra emp
 const COLUNA = { parado: 'Parado', baixando: 'Baixando', enviando: 'Enviando', comeco: '1ª metade', fim: '2ª metade' };
 const FRASES = { 'A+': 'Excelente para jogar', A: 'Ótima para jogar', B: 'Atenção: pequenas oscilações', C: 'Atenção: conexão instável', D: 'Ruim para jogar online', F: 'Muito ruim para jogar online', '-': 'O servidor não respondeu' };
 
-const VERSAO = '1.0.2';
+const VERSAO = '1.1.0';
 /* ---------- motor da versão online: faz no navegador o que o programa do notebook faz ----------
    Um navegador não consegue mandar ping comum. Aqui ele manda um pedido bem pequeno, 10 vezes por
    segundo, para um servidor "vizinho" do jogo (mesma empresa, em São Paulo) e conta o tempo da volta. */
@@ -587,7 +617,7 @@ async function puxar() {
   if (rodando() && est.teste.dono) { q.set('b', carga.baixou); q.set('e', carga.enviou); }
   const antes = performance.now(), r = await pedir('/vivo?' + q, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
   const j = await r.json(), depois = performance.now();
-  if (est && (est.sessao !== j.sessao || est.servidor !== j.servidor || (j.teste && j.teste.inicio !== est.teste?.inicio))) {   // programa reaberto, outro servidor ou teste novo: começa limpo
+  if (est && (est.sessao !== j.sessao || est.servidor !== j.servidor || est.ponto !== j.ponto || (j.teste && j.teste.inicio !== est.teste?.inicio))) {   // programa reaberto, outro servidor ou teste novo: começa limpo
     const limpo = est.sessao !== j.sessao; if (limpo) { visto = null; }
     indices = [-1, -1, -1, -1]; vivo = novo(); cargaViva = []; travadas = []; analise = null; est = j; desvio = j.agora - (antes + depois) / 2; return;
   }
@@ -684,6 +714,7 @@ function pintarPlacar() {
       if (t.fim >= 0) { detalhe = 'Fazendo as contas…'; }
     } else { detalhe = calado ? 'Confira a internet deste aparelho.' : est.pausado ? 'Descansando. Mexa na página para voltar a medir.' : 'Tempo de ida e volta até São Paulo, ao vivo.'; rel = minutos + ':00'; relSub = 'de teste'; }
   }
+  if (est.ponto && !visto && !rodando() && frase !== 'Medindo…') detalhe = 'Esse servidor não responde ao ping. Medindo o ponto mais perto dele que responde.';
   if (!visto && est.pausado && !rodando()) { classe = ''; frase = 'Medida em pausa'; }
   if (visto?.r.caminhoRuim && ['A+', 'A'].includes(visto.r.nota)) frase = 'Sua conexão está boa, mas o caminho até a ' + VIZINHOS[visto.d.meta.empresa].nome + ' oscila';
   p.className = classe; g.textContent = grande; if (u) g.append(criar('small', u));
@@ -744,6 +775,7 @@ function pintarResultado() {
   const e = r.engasgos; $('resumoEngasgos').textContent = !e.length ? 'Nenhum na sua conexão.' : `${muitos(r.leves, 'leve', 'leves')} e ${muitos(r.fortes, 'forte', 'fortes')}.` + (tudo || e.length <= 8 ? '' : ' Estes são os 8 maiores.');
   const mostrar = tudo ? e : e.slice().sort((a, b) => (b.extra + b.sumiu * 100) - (a.extra + a.sumiu * 100)).slice(0, 8).sort((a, b) => a.de - b.de);
   $('listaEngasgos').replaceChildren(...mostrar.map(x => { const li = criar('li'); li.append(criar('i', undefined, x.forte ? 'forte' : ''), criar('span', hora(x.pior)), criar('b', x.max ? nf(x.max, 0) + ' ms' : 'sumiu'), criar('span', (x.forte ? 'Forte, ' : 'Leve, ') + ONDE[x.onde], 'apagado')); return li; }));
+  $('diagnostico').replaceChildren(...Contas.diagnostico(r, d.meta).map(x => { const li = criar('li', undefined, x.nivel); li.append(criar('b', x.titulo), criar('span', x.texto)); return li; }));
   $('todos').hidden = tudo || e.length <= 8;
   $('deQuem').textContent = 'Só da ' + VIZINHOS[d.meta.empresa].nome + '. Os quadros do alto e a nota usam o que as duas empresas sentiram juntas.';
   if (r.sozinhos) $('resumoEngasgos').textContent += ` Fora isso, ${muitos(r.sozinhos, 'pico', 'picos')} só na ${VIZINHOS[d.meta.empresa].nome}, que não ${r.sozinhos > 1 ? 'entram' : 'entra'} na nota.`;
@@ -755,6 +787,7 @@ $('copiar').onclick = async () => {
   const { d, r } = visto, m = d.meta, l = [`Teste de Partida: nota ${r.nota} (${FRASES[r.nota]})`, `${new Date(m.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}, ${hora(m.ate)} de teste, servidor ${m.servidor}`, `Ping do meio ${nf(r.total.meio)} ms, jitter ${nf(r.itens.jitter)} ms, sem resposta ${nf(r.itens.perda, 2)}%`];
   if (r.grupos.baixando) l.push(`Baixando ${mais(Math.max(0, r.extras.baixando), 1)} ms a ${nf(r.grupos.baixando.velocidade, 0)} Mbps, enviando ${mais(Math.max(0, r.extras.enviando), 1)} ms a ${nf(r.grupos.enviando.velocidade, 0)} Mbps`);
   l.push(`Engasgos: ${muitos(r.leves, 'leve', 'leves')} e ${muitos(r.fortes, 'forte', 'fortes')}`, `Confiança: ${r.confianca}`);
+  for (const x of Contas.diagnostico(r, m)) l.push(`${x.titulo}. ${x.texto}`);
   const texto = l.join('\n'); let ok = false;
   try { await navigator.clipboard.writeText(texto); ok = true; } catch { const a = criar('textarea', texto); a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch { } a.remove(); }
   $('copiar').textContent = ok ? 'Copiado' : 'Não deu para copiar'; setTimeout(() => $('copiar').textContent = 'Copiar resumo', 2000);
