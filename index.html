@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; worker-src blob:; connect-src 'self' https://sp3-speedtest.tools.gcore.com https://www.gstatic.com https://speed.cloudflare.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; worker-src blob:; child-src blob:; connect-src 'self' https://sp3-speedtest.tools.gcore.com https://www.gstatic.com https://speed.cloudflare.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
@@ -29,7 +29,7 @@ button,input{font:inherit;color:inherit}
 
 /* vidro: cor viva, brilho em cima, borda clara e reflexo na água embaixo */
 button{--c:#39424d;cursor:pointer;min-height:44px;border:0;border-radius:14px;padding:.45em 1.05em;font-weight:600;color:#fff;
-  background:radial-gradient(130% 75% at 50% -18%,rgb(255 255 255/.5),rgb(255 255 255/.08) 62%,transparent 64%),linear-gradient(180deg,color-mix(in srgb,var(--c) 88%,#fff),var(--c) 45%,color-mix(in srgb,var(--c) 62%,#000));
+  background:radial-gradient(130% 75% at 50% -18%,rgb(255 255 255/.5),rgb(255 255 255/.08) 62%,transparent 64%),linear-gradient(180deg,rgb(255 255 255/.12),rgb(255 255 255/0) 45%,rgb(0 0 0/0) 45%,rgb(0 0 0/.38)),var(--c);
   box-shadow:inset 0 1px 0 rgb(255 255 255/.65),inset 0 0 0 1px rgb(255 255 255/.16),inset 0 -7px 12px -6px rgb(255 255 255/.28);
   transition:filter .15s,transform .15s}
 button:hover{filter:brightness(1.16)}
@@ -49,7 +49,7 @@ header .dentro{display:flex;align-items:center;justify-content:space-between;gap
 
 #placar{padding-bottom:clamp(40px,5vw,66px)}
 #vidro{--c:#2a3139;--t:#fff;position:relative;overflow:hidden;border-radius:clamp(20px,2.4vw,32px);color:var(--t);
-  background:radial-gradient(90% 95% at 50% -42%,rgb(255 255 255/.55),rgb(255 255 255/.10) 68%,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--c) 90%,#fff),var(--c) 48%,color-mix(in srgb,var(--c) 72%,#000));
+  background:radial-gradient(90% 95% at 50% -42%,rgb(255 255 255/.55),rgb(255 255 255/.10) 68%,transparent 70%),linear-gradient(180deg,rgb(255 255 255/.10),rgb(255 255 255/0) 48%,rgb(0 0 0/0) 48%,rgb(0 0 0/.28)),var(--c);
   box-shadow:inset 0 1.5px 0 rgb(255 255 255/.7),inset 0 0 0 1px rgb(255 255 255/.18),inset 0 -14px 26px -14px rgb(255 255 255/.4);
   -webkit-box-reflect:below 4px linear-gradient(transparent 66%,rgb(0 0 0/.36))}
 .bom #vidro{--c:var(--bom);--t:var(--bomTinta)}.atencao #vidro{--c:var(--atencao);--t:var(--atencaoTinta)}.ruim #vidro{--c:var(--ruim);--t:var(--ruimTinta)}
@@ -60,7 +60,7 @@ header .dentro{display:flex;align-items:center;justify-content:space-between;gap
 #detalhe{margin-top:.35em;font-size:1.05em;font-weight:500;max-width:46em}
 #relogio{font-size:clamp(30px,3.6vw,52px);font-weight:700;line-height:1;text-align:right;font-variant-numeric:tabular-nums}
 #relogio small{display:block;font-size:.4em;font-weight:550;margin-top:.45em}
-#andamento{position:absolute;inset:auto 0 0;height:8px;background:color-mix(in srgb,currentColor 25%,transparent)}
+#andamento{position:absolute;left:0;right:0;bottom:0;height:8px;background:rgb(127 127 127/.35)}
 #andamento i{display:block;height:100%;width:0;background:currentColor}
 
 #controles .dentro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:26px clamp(18px,3vw,40px);padding-bottom:44px}
@@ -69,20 +69,20 @@ header .dentro{display:flex;align-items:center;justify-content:space-between;gap
 #atalhos button{min-width:4.6em}
 #atalhos button,.modos label{opacity:.62}
 #atalhos button:hover,.modos label:hover{opacity:.9}
-#atalhos button[aria-pressed=true],.modos label:has(:checked){opacity:1;outline:2.5px solid #fff;outline-offset:3px}
+#atalhos button[aria-pressed=true],.modos label.marcado{opacity:1;outline:2.5px solid #fff;outline-offset:3px}
 #atalhos button:nth-child(1){--c:var(--ciano);color:#001d26}#atalhos button:nth-child(2){--c:var(--azul)}#atalhos button:nth-child(3){--c:var(--roxo)}#atalhos button:nth-child(4){--c:var(--rosa)}
 .passo{display:flex;align-items:center;gap:4px}
 .passo button{width:58px;font-size:1.3em;line-height:1;padding:0}
 .passo output{min-width:4.6em;text-align:center;font-weight:700}
 .modos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .modos label{--c:var(--azul);display:block;position:relative;border-radius:16px;padding:.6em 1em .7em;cursor:pointer;color:#fff;
-  background:radial-gradient(120% 60% at 50% -22%,rgb(255 255 255/.42),rgb(255 255 255/.06) 64%,transparent 66%),linear-gradient(180deg,color-mix(in srgb,var(--c) 80%,#000),color-mix(in srgb,var(--c) 52%,#000));
+  background:radial-gradient(120% 60% at 50% -22%,rgb(255 255 255/.42),rgb(255 255 255/.06) 64%,transparent 66%),linear-gradient(180deg,rgb(0 0 0/.2),rgb(0 0 0/.48)),var(--c);
   box-shadow:inset 0 1px 0 rgb(255 255 255/.55),inset 0 0 0 1px rgb(255 255 255/.14)}
 .modos label+label{--c:var(--roxo)}
-.modos input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.modos input{position:absolute;opacity:0;top:0;left:0;width:100%;height:100%;margin:0;cursor:pointer}
 .modos b{display:block;font-weight:700}
 .modos span{display:block;font-size:.88em;line-height:1.35}
-.modos label:has(:focus-visible){opacity:1;outline:3px solid #fff;outline-offset:3px}
+.modos label:focus-within{opacity:1;outline:3px solid #fff;outline-offset:3px}
 #acao{--c:#0091ff;min-height:66px;grid-area:1/2/3;padding-inline:1.7em;border-radius:24px;font-size:1.45em;font-weight:750;white-space:nowrap}
 @media(min-width:941px){#acao:not(.parar){-webkit-box-reflect:below 3px linear-gradient(transparent 78%,rgb(0 0 0/.3))}}
 #acao.parar{--c:var(--rosa);grid-area:auto}
@@ -133,6 +133,9 @@ summary{cursor:pointer;font-weight:650;min-height:32px}
 details p{margin-top:.7em;max-width:44em}
 footer{padding-block:26px 40px}
 
+/* navegador antigo (o do PS5) não entende "gap" em linha flexível: usa margem */
+.semgap header .dentro>*{margin:4px 0}.semgap #formServidor>*,.semgap #atalhos>*,.semgap .botoes>*{margin:0 9px 9px 0}.semgap .passo>*{margin-right:4px}
+.semgap .numeros span>i{margin-left:.5em}.semgap figcaption>span{margin:0 0 4px 18px}.semgap .chave i{margin-right:.45em}
 @media(max-width:940px){
   #controles .dentro{grid-template-columns:minmax(0,1fr)}
   #acao{width:100%;grid-area:auto;font-size:1.25em;border-radius:20px}
@@ -233,6 +236,9 @@ footer{padding-block:26px 40px}
 
 <script>
 'use strict';
+// Peças que faltam em navegador antigo, como o do PS5.
+if (!AbortSignal.timeout) AbortSignal.timeout = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+{ const d = document.createElement('div'); d.style.cssText = 'display:flex;flex-direction:column;row-gap:1px;position:absolute;visibility:hidden'; d.append(document.createElement('div'), document.createElement('div')); document.body.append(d); if (d.scrollHeight !== 1) document.documentElement.classList.add('semgap'); d.remove(); }
 /*contas*/
 const Contas = (() => {
   const NOTAS = ['A+', 'A', 'B', 'C', 'D', 'F'];
@@ -399,7 +405,7 @@ const ONDE = { casa: 'na sua casa ou na operadora', solto: 'solto, e a outra emp
 const COLUNA = { parado: 'Parado', baixando: 'Baixando', enviando: 'Enviando', comeco: '1ª metade', fim: '2ª metade' };
 const FRASES = { 'A+': 'Excelente para jogar', A: 'Ótima para jogar', B: 'Atenção: pequenas oscilações', C: 'Atenção: conexão instável', D: 'Ruim para jogar online', F: 'Muito ruim para jogar online', '-': 'O servidor não respondeu' };
 
-const VERSAO = '1.0.1';
+const VERSAO = '1.0.2';
 /* ---------- motor da versão online: faz no navegador o que o programa do notebook faz ----------
    Um navegador não consegue mandar ping comum. Aqui ele manda um pedido bem pequeno, 10 vezes por
    segundo, para um servidor "vizinho" do jogo (mesma empresa, em São Paulo) e conta o tempo da volta. */
@@ -418,20 +424,22 @@ function empresaDoNumero(ip) {
 
 const Motor = (() => {
   // Quem mede fica separado da tela (em um "worker"), para o desenho não atrapalhar a conta.
-  const SONDA = `
+  function medidor(postMessage) {
     let vez = 0;
+    const limite = ms => { const c = new AbortController(); setTimeout(() => c.abort(), ms); return c.signal; };
+    const origem = performance.timeOrigin || Date.now() - performance.now();
     const op = { method: 'HEAD', mode: 'no-cors', cache: 'no-store', credentials: 'omit', referrerPolicy: 'no-referrer' };
     // A G-Core renova a cópia do arquivo a cada minuto e segura por meio segundo a conexão que pediu na hora da troca.
     // Um pedido que não conta vai na frente, por outra conexão (credentials diferente), e leva esse atraso no lugar da medida.
-    const renovar = a => fetch(a.url, { ...op, credentials: 'include', signal: AbortSignal.timeout(3000) }).catch(() => {});
+    const renovar = a => fetch(a.url, { ...op, credentials: 'include', signal: limite(3000) }).catch(() => {});
     const dormir = ms => new Promise(r => setTimeout(r, ms));
-    onmessage = async e => {
+    return async e => {
       const minha = ++vez, { alvos, cada } = e.data; if (!alvos) return;
       let caixa = alvos.map(() => []), travadas = [];
-      const relogio = () => performance.timeOrigin + performance.now();
+      const relogio = () => origem + performance.now();
       const um = async (k, guardar) => {
         const t = relogio(); let v = -1;
-        try { await fetch(alvos[k].url, { ...op, signal: AbortSignal.timeout(1000) }); v = relogio() - t; } catch { }
+        try { await fetch(alvos[k].url, { ...op, signal: limite(1000) }); v = relogio() - t; } catch { }
         if (guardar && minha === vez) caixa[k].push(t, v);
       };
       for (let i = 0; i < 3 && minha === vez; i++) { alvos.forEach(a => a.renova && renovar(a)); await dormir(8); await Promise.all(alvos.map((_, k) => um(k, false))); }   // abre a conexão antes de contar
@@ -446,15 +454,19 @@ const Motor = (() => {
         alvos.forEach((a, k) => { if (n % a.passo) return; if (a.renova) { renovar(a); setTimeout(um, 8, k, true); } else um(k, true); });
         if (agora - ultimo > 240) { ultimo = agora; postMessage({ caixa, travadas }); caixa = alvos.map(() => []); travadas = []; }
       }
-    };`;
-  const zero = performance.timeOrigin + performance.now(), agora = () => performance.timeOrigin + performance.now() - zero;
-  const sessao = Math.random().toString(36).slice(2), sonda = new Worker(URL.createObjectURL(new Blob([SONDA], { type: 'text/javascript' })));
+    };
+  }
+  const origem = performance.timeOrigin || Date.now() - performance.now();
+  const zero = origem + performance.now(), agora = () => origem + performance.now() - zero;
+  const sessao = Math.random().toString(36).slice(2);
+  let sonda, pedido = null, respondeu = false;
   let medidas = [novo(), novo()], carga = [], travadas = [], teste = null, bytes = null, tela = null, ligada = false, mexeu = performance.now();
   let alvo = VIZINHOS[guardado.ler('alvo')] ? guardado.ler('alvo') : 'gcore', numero = guardado.ler('numero') || '';
   function novo() { return { base: 0, p: [] }; }
   const correndo = () => !!teste && !teste.arquivo;
 
-  sonda.onmessage = ({ data }) => {
+  const receber = ({ data }) => {
+    respondeu = true;
     data.caixa.forEach((c, k) => { for (let i = 0; i < c.length; i += 2) medidas[k].p.push(Math.round(c[i] - zero), c[i + 1] < 0 ? -1 : Math.max(1, Math.round(c[i + 1] * 100))); });
     for (const [a, b] of data.travadas) travadas.push([Math.round(a - zero), Math.round(b - zero)]);
     if (!correndo()) {   // sem teste, guarda só o último minuto e pouco
@@ -463,11 +475,20 @@ const Motor = (() => {
       travadas = travadas.filter(x => x[1] > corte); carga = carga.filter(x => x[0] > corte);
     }
   };
+  // Se o navegador não deixa medir à parte (worker), mede na própria página.
+  function naPagina() { const direto = medidor(data => receber({ data })); sonda?.terminate?.(); sonda = { postMessage: data => direto({ data }) }; if (pedido) sonda.postMessage(pedido); }
+  function mandarSonda(d) { pedido = d; sonda.postMessage(d); }
+  try {
+    const codigo = 'onmessage = (' + medidor + ')(m => postMessage(m));';
+    sonda = new Worker(URL.createObjectURL(new Blob([codigo], { type: 'text/javascript' })));
+    sonda.onmessage = receber; sonda.onerror = e => { e.preventDefault(); naPagina(); };
+  } catch { naPagina(); }
   function ligar() {
     if (ligada) return; ligada = true; const outro = alvo === 'gcore' ? 'google' : 'gcore';
-    sonda.postMessage({ cada: 100, alvos: [{ ...VIZINHOS[alvo], passo: 1 }, { ...VIZINHOS[outro], passo: 1 }] });
+    if (sonda.terminate) setTimeout(() => { if (ligada && !respondeu) naPagina(); }, 6000);
+    mandarSonda({ cada: 100, alvos: [{ ...VIZINHOS[alvo], passo: 1 }, { ...VIZINHOS[outro], passo: 1 }] });
   }
-  function desligar() { ligada = false; sonda.postMessage({}); }
+  function desligar() { ligada = false; mandarSonda({}); }
   // Sem teste e sem ninguém mexendo por 10 minutos (ou com a página escondida), descansa.
   const descansar = () => !correndo() && (document.hidden || performance.now() - mexeu > 600000);
   setInterval(() => { descansar() ? ligada && desligar() : ligar(); }, 1000);
@@ -542,7 +563,9 @@ function tempo(n) {
   if (!rodando()) pintarPlacar();
 }
 $('menos').onclick = () => tempo(minutos - 1); $('mais').onclick = () => tempo(minutos + 1);
-for (const r of document.getElementsByName('modo')) { r.checked = r.value === modo; r.onchange = () => { modo = r.value; guardado.por('modo', modo); }; }
+for (const r of document.getElementsByName('modo')) { r.checked = r.value === modo; r.onchange = () => { modo = r.value; guardado.por('modo', modo); marcarModo(); }; }
+marcarModo();
+function marcarModo() { for (const r of document.getElementsByName('modo')) r.parentNode.classList.toggle('marcado', r.checked); }
 
 /* ---------- conversa com o motor ---------- */
 let est = null, desvio = 0, perdidos = 0, visto = null, analise = null, ultimaConta = 0, jaVi = null;
