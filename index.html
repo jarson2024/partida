@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; worker-src blob:; connect-src https://sp3-speedtest.tools.gcore.com https://www.gstatic.com https://speed.cloudflare.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; worker-src blob:; connect-src 'self' https://sp3-speedtest.tools.gcore.com https://www.gstatic.com https://speed.cloudflare.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#000000">
@@ -183,7 +183,7 @@ footer{padding-block:26px 40px}
   <div class="escolha">
     <span class="rotulo" id="rModo">O que medir</span>
     <div class="modos" role="radiogroup" aria-labelledby="rModo">
-      <label><input type="radio" name="modo" value="cheia"><b>Teste completo</b><span>Parado, baixando e enviando. Deixe esta página aberta. Gasta uns 0,5 GB por minuto.</span></label>
+      <label><input type="radio" name="modo" value="cheia"><b>Teste completo</b><span>Parado, baixando e enviando. Deixe esta página aberta. Gasta até 1,5 GB.</span></label>
       <label><input type="radio" name="modo" value="jogando"><b>Enquanto eu jogo</b><span>Só mede, não baixa nada. Abra em outro aparelho, deixe esta tela ligada e jogue no console.</span></label>
     </div>
   </div>
@@ -223,7 +223,7 @@ footer{padding-block:26px 40px}
     <details><summary>Como ele mede e o que ele não vê</summary>
       <p>Quem mede é o navegador deste aparelho, sem precisar do notebook. Ele manda um pedido bem pequeno, 10 vezes por segundo, e conta o tempo da volta.</p>
       <p>Navegador não consegue mandar ping no número exato do servidor do jogo. Por isso ele mede um vizinho: um servidor da mesma empresa, em São Paulo. Digite o número que o aplicativo do celular mostrou e ele escolhe o vizinho certo.</p>
-      <p>Ao mesmo tempo ele mede uma segunda empresa. Se as duas engasgam, o problema está na sua casa ou na operadora, e isso vale para a nota. Se só uma engasga, o problema é daquele servidor: aparece no resultado, mas não derruba a nota.</p>
+      <p>Ao mesmo tempo ele mede uma segunda empresa. Se as duas engasgam, o problema está na sua casa ou na operadora, e isso vale para a nota. Se só uma engasga, o problema é do caminho até ela: não muda a letra da nota, mas o resultado avisa e deixa de ficar verde se for muito.</p>
       <p>Ele não vê um problema só do servidor do jogo ou do caminho até ele. Para isso, use o programa do notebook. O número costuma dar um pouco diferente do ping do jogo, e o jitter um pouco maior, porque o navegador também balança. Pacote perdido aparece como engasgo.</p>
       <p>Se você sair desta página, o console pausa a medida. Os testes ficam guardados só neste aparelho.</p>
     </details>
@@ -258,7 +258,8 @@ const Contas = (() => {
   function fases(dur, modo) {
     if (modo !== 'cheia') return [{ tipo: 'comeco', de: 0, ate: dur / 2 }, { tipo: 'fim', de: dur / 2, ate: dur }];
     const f = [];
-    for (let r = 0; r * RODADA < dur; r++) ['parado', 'baixando', 'enviando'].forEach((tipo, i) => f.push({ tipo, rodada: r, de: r * RODADA + i * 20000, ate: r * RODADA + (i + 1) * 20000 }));
+    const n = Math.ceil(dur / RODADA), cheios = n <= 3 ? null : [0, Math.round((n - 1) / 2), n - 1];
+    for (let r = 0; r < n; r++) if (cheios && !cheios.includes(r)) f.push({ tipo: 'parado', rodada: r, de: r * RODADA, ate: (r + 1) * RODADA }); else ['parado', 'baixando', 'enviando'].forEach((tipo, i) => f.push({ tipo, rodada: r, de: r * RODADA + i * 20000, ate: r * RODADA + (i + 1) * 20000 }));
     return f;
   }
   const faseEm = (fs, t) => fs.find(f => t >= f.de && t < f.ate) || fs[fs.length - 1];
@@ -350,14 +351,21 @@ const Contas = (() => {
       console: resumir(console_.t, console_.v), roteador: resumir(roteador.t, roteador.v), confianca: ['baixa', 'média', 'alta'][grau], porque };
   }
   /* Só na versão online. O navegador não mede o servidor do jogo, mede dois vizinhos (G-Core e Google).
-     O que acontece na casa ou na operadora aparece nos dois; o que acontece só em um deles não é da conexão. */
+     O que acontece na casa ou na operadora aparece nos dois; o que acontece só em um deles é do caminho até ele. */
   function analisar(d) {
     const a = analisarUm(d), b = analisarUm({ ...d, jogo: d.roteador, roteador: d.jogo });
     a.sozinhos = 0; a.extras = { baixando: a.grupos.baixando?.extra, enviando: a.grupos.enviando?.extra }; a.outroMudo = b.mudo || b.total.voltou <= 50; a.caminhoRuim = false;
     if (a.mudo || a.outroMudo) { if (a.outroMudo && !a.mudo && a.total.voltou > 50) a.porque.push('a segunda empresa não respondeu para comparar'); return a; }
     const menor = (x, y) => Number.isFinite(x) && Number.isFinite(y) ? Math.min(x, y) : Number.isFinite(x) ? x : y;
     for (const k in a.extras) a.extras[k] = menor(a.extras[k], b.grupos[k]?.extra);
-    // Pico nas duas ao mesmo tempo: é da conexão. Pico solto: só conta se a outra também teve soltos (perda de pacote cai ora em uma, ora em outra).
+    // Pico nas duas ao mesmo tempo é da conexão, mas a outra precisa ter subido de verdade (pelo menos 40% do pico).
+    const separar = (r, outra, s) => { for (const e of r.engasgos) {
+      let alto = 0, sumiu = false;
+      for (let i = 0; i < s.t.length; i++) if (s.t[i] >= e.de - 200 && s.t[i] <= e.ate + 300) { if (s.v[i] === null) sumiu = true; else { const g = outra.grupos[faseEm(a.fases, s.t[i]).tipo]; alto = Math.max(alto, s.v[i] - (g?.voltou > 20 ? g.meio : outra.total.meio)); } }
+      e.onde = sumiu || alto >= Math.max(12, e.extra * 0.4) ? 'casa' : 'caminho';
+    } };
+    separar(a, b, serie(d.roteador)); separar(b, a, serie(d.jogo));
+    // Pico solto só conta se a outra também teve soltos: perda de pacote na sua rede cai ora em uma, ora em outra.
     const tamanho = e => e.extra + e.sumiu * 100, solto = r => r.engasgos.filter(e => e.onde !== 'casa').sort((x, y) => tamanho(x) - tamanho(y)), sa = solto(a), n = Math.min(sa.length, solto(b).length);
     for (const e of sa.slice(0, n)) e.onde = 'solto';
     a.sozinhos = sa.length - n; a.engasgos = a.engasgos.filter(e => e.onde === 'casa' || e.onde === 'solto');
@@ -365,10 +373,11 @@ const Contas = (() => {
     const so = a.itens.jitter;
     if ('extra' in a.itens) { const x = Object.values(a.extras).filter(Number.isFinite); a.itens.extra = x.length ? Math.max(0, ...x) : NaN; }
     a.itens.jitter = menor(a.itens.jitter, b.itens.jitter); a.itens.perda = menor(a.itens.perda, b.itens.perda); a.itens.engasgos = (a.leves + 3 * a.fortes) / Math.max(3, a.minutos);
-    a.caminhoRuim = a.sozinhos / Math.max(3, a.minutos) > 4 || (so > 8 && so > a.itens.jitter + 5);
     a.nota = '-'; a.pesou = null; for (const k in a.itens) a.notas[k] = Number.isFinite(a.itens[k]) ? degrau(a.itens[k], REGRAS[k].limites) : null;
     if (a.total.voltou > 50) for (const k in a.notas) if (a.notas[k] && (a.nota === '-' || NOTAS.indexOf(a.notas[k]) > NOTAS.indexOf(a.nota))) { a.nota = a.notas[k]; a.pesou = k; }
-    a.nivel = nivel(a.nota); return a;
+    // O caminho até o vizinho não muda a letra, mas tira o verde quando está agitado.
+    a.caminhoRuim = a.sozinhos / Math.max(3, a.minutos) > 2 || (so > 8 && so > a.itens.jitter + 5);
+    a.nivel = nivel(a.nota); if (a.caminhoRuim && a.nivel === 'bom') a.nivel = 'atencao'; return a;
   }
   return { NOTAS, REGRAS, LEVE, FORTE, serie, fases, faseEm, resumir, analisar, degrau, nivel, quantil, media };
 })();
@@ -390,7 +399,7 @@ const ONDE = { casa: 'na sua casa ou na operadora', solto: 'solto, e a outra emp
 const COLUNA = { parado: 'Parado', baixando: 'Baixando', enviando: 'Enviando', comeco: '1ª metade', fim: '2ª metade' };
 const FRASES = { 'A+': 'Excelente para jogar', A: 'Ótima para jogar', B: 'Atenção: pequenas oscilações', C: 'Atenção: conexão instável', D: 'Ruim para jogar online', F: 'Muito ruim para jogar online', '-': 'O servidor não respondeu' };
 
-const VERSAO = '1.0.0';
+const VERSAO = '1.0.1';
 /* ---------- motor da versão online: faz no navegador o que o programa do notebook faz ----------
    Um navegador não consegue mandar ping comum. Aqui ele manda um pedido bem pequeno, 10 vezes por
    segundo, para um servidor "vizinho" do jogo (mesma empresa, em São Paulo) e conta o tempo da volta. */
@@ -611,7 +620,7 @@ function ligar(tipo) {
 function desligar() { carga.parar?.abort(); carga.parar = null; carga.tipo = null; }
 async function baixar(sinal) {
   while (!sinal.aborted) try {
-    const r = await fetch('https://speed.cloudflare.com/__down?bytes=25000000', { cache: 'no-store', signal: sinal });
+    const r = await fetch('carga.bin?' + Math.random().toString(36).slice(2), { cache: 'no-store', signal: sinal });
     if (!r.ok) { carga.recusas++; await espera(1500); continue; }
     carga.recusas = 0; const l = r.body.getReader();
     for (let p; !(p = await l.read()).done;) carga.baixou += p.value.length;
@@ -647,12 +656,13 @@ function pintarPlacar() {
     else { classe = 'bom'; frase = 'Conexão estável'; }
     if (rodando()) {
       const passou = Math.min(t.dur, Math.max(0, agora() - t.inicio)); parte = passou / t.dur; rel = hora(t.dur - passou); relSub = 'para terminar';
-      if (t.modo === 'cheia') { const f = Contas.faseEm(Contas.fases(t.dur, t.modo), passou), c = cargaViva[cargaViva.length - 1], vel = f.tipo === 'parado' || !c ? '' : ' a ' + nf(c[f.tipo === 'baixando' ? 1 : 2] / 100, 0) + ' Mbps'; detalhe = `Rodada ${f.rodada + 1} de ${t.dur / 60000}: ${f.tipo}${vel}.`; }
+      if (t.modo === 'cheia') { const f = Contas.faseEm(Contas.fases(t.dur, t.modo), passou), c = cargaViva[cargaViva.length - 1], vel = f.tipo === 'parado' || !c ? '' : ' a ' + nf(c[f.tipo === 'baixando' ? 1 : 2] / 100, 0) + ' Mbps'; detalhe = `Minuto ${f.rodada + 1} de ${t.dur / 60000}: ${f.tipo}${vel}.`; }
       else detalhe = 'Pode jogar no console. Deixe esta tela ligada.';
       if (t.fim >= 0) { detalhe = 'Fazendo as contas…'; }
     } else { detalhe = calado ? 'Confira a internet deste aparelho.' : est.pausado ? 'Descansando. Mexa na página para voltar a medir.' : 'Tempo de ida e volta até São Paulo, ao vivo.'; rel = minutos + ':00'; relSub = 'de teste'; }
   }
   if (!visto && est.pausado && !rodando()) { classe = ''; frase = 'Medida em pausa'; }
+  if (visto?.r.caminhoRuim && ['A+', 'A'].includes(visto.r.nota)) frase = 'Sua conexão está boa, mas o caminho até a ' + VIZINHOS[visto.d.meta.empresa].nome + ' oscila';
   p.className = classe; g.textContent = grande; if (u) g.append(criar('small', u));
   $('frase').textContent = frase; $('detalhe').textContent = detalhe; $('relogio').textContent = rel; $('relogio').append(criar('small', relSub));
   $('andamento').hidden = parte === null; if (parte !== null) $('andamento').firstElementChild.style.width = parte * 100 + '%';
@@ -663,7 +673,7 @@ function explicar(r) {
   if (r.nota !== 'A+' && r.pesou) x.push('O que mais pesou: ' + { extra: 'o ping sobe quando a internet está cheia', jitter: 'o jitter', engasgos: 'os engasgos', perda: 'pedidos sem resposta' }[r.pesou] + '.');
   if (!n) x.push('Nenhum engasgo.');
   else x.push(`${muitos(n, 'engasgo', 'engasgos')} em ${hora(r.minutos * 60000)}, na sua casa ou na operadora.`);
-  if (r.caminhoRuim) x.push('O caminho até a ' + VIZINHOS[(visto ? visto.d.meta.empresa : est.empresa)].nome + ' está agitado agora.');
+  if (r.sozinhos) x.push(`Fora isso, ${muitos(r.sozinhos, 'pico', 'picos')} só no caminho até a ${VIZINHOS[visto ? visto.d.meta.empresa : est.empresa].nome}.`);
   return x.join(' ');
 }
 function pintarNumeros() {
@@ -720,8 +730,8 @@ $('todos').onclick = () => { tudo = true; pintarResultado(); };
 $('fechar').onclick = () => { visto = null; marcarHistorico(); tela(); scrollTo(0, 0); };
 $('copiar').onclick = async () => {
   const { d, r } = visto, m = d.meta, l = [`Teste de Partida: nota ${r.nota} (${FRASES[r.nota]})`, `${new Date(m.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}, ${hora(m.ate)} de teste, servidor ${m.servidor}`, `Ping do meio ${nf(r.total.meio)} ms, jitter ${nf(r.itens.jitter)} ms, sem resposta ${nf(r.itens.perda, 2)}%`];
-  if (r.grupos.baixando) l.push(`Baixando ${mais(r.extras.baixando, 1)} ms a ${nf(r.grupos.baixando.velocidade, 0)} Mbps, enviando ${mais(r.extras.enviando, 1)} ms a ${nf(r.grupos.enviando.velocidade, 0)} Mbps`);
-  l.push(`Engasgos: ${r.leves} leves e ${r.fortes} fortes`, `Confiança: ${r.confianca}`);
+  if (r.grupos.baixando) l.push(`Baixando ${mais(Math.max(0, r.extras.baixando), 1)} ms a ${nf(r.grupos.baixando.velocidade, 0)} Mbps, enviando ${mais(Math.max(0, r.extras.enviando), 1)} ms a ${nf(r.grupos.enviando.velocidade, 0)} Mbps`);
+  l.push(`Engasgos: ${muitos(r.leves, 'leve', 'leves')} e ${muitos(r.fortes, 'forte', 'fortes')}`, `Confiança: ${r.confianca}`);
   const texto = l.join('\n'); let ok = false;
   try { await navigator.clipboard.writeText(texto); ok = true; } catch { const a = criar('textarea', texto); a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); try { ok = document.execCommand('copy'); } catch { } a.remove(); }
   $('copiar').textContent = ok ? 'Copiado' : 'Não deu para copiar'; setTimeout(() => $('copiar').textContent = 'Copiar resumo', 2000);
