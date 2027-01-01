@@ -135,15 +135,38 @@ summary{cursor:pointer;font-weight:650;min-height:32px}
 details p{margin-top:.7em;max-width:44em}
 footer{padding-block:26px 40px}
 
+#escolhas{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;margin-bottom:28px;align-items:end}
+#jogos button,#abas button{opacity:.62}#jogos button:hover,#abas button:hover{opacity:.9}
+#jogos button[aria-pressed=true],#abas button[aria-pressed=true],#filtros button[aria-pressed=true]{opacity:1;outline:2.5px solid #fff;outline-offset:3px}
+#jogos button:nth-child(1){--c:#00a650}#jogos button:nth-child(2){--c:var(--azul)}#jogos button:nth-child(3){--c:var(--rosa)}
+#abas button{min-height:52px;padding-inline:1.4em;font-weight:700}#abas button:nth-child(1){--c:var(--azul)}#abas button:nth-child(2){--c:var(--roxo)}#abas button:nth-child(3){--c:var(--rosa)}
+.painel .topo{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap}.painel .topo p{flex:1 1 20em}.painel .topo button{--c:var(--roxo)}
+#geral{border-left:5px solid var(--linha);padding:.6em 0 .6em 1em;margin-top:18px;font-weight:600}#geral.bom{border-color:var(--bom)}#geral.atencao{border-color:var(--atencao)}#geral.ruim{border-color:var(--ruimMarca)}
+.painel h3{font-size:1.1em;font-weight:650;margin:26px 0 0}
+.servidores li{display:grid;grid-template-columns:8.4em minmax(0,1fr) 5em 6em;gap:1em;align-items:center;padding:.75em 0;border-bottom:1px solid var(--linha)}
+.servidores b{font-weight:650}.servidores small{display:block;font-size:.9em;color:var(--apagada)}
+.servidores .ms{text-align:right;font-size:1.5em;font-weight:650;line-height:1.1;white-space:nowrap}.servidores .ms small{display:inline;font-size:.55em;font-weight:500}
+.servidores .nota{padding-block:.3em;border-radius:10px;min-width:0}.servidores button{--c:var(--azul);padding-inline:.6em}.servidores .usando{text-align:center;font-weight:650;color:var(--apagada)}
+#campo{display:block;width:min(100%,111vh);margin:18px auto 0;border-radius:22px;cursor:pointer;-webkit-user-select:none;user-select:none;box-shadow:0 0 0 1px rgb(255 255 255/.22)}
+#campo .gente circle{fill:#eef4ff;stroke:#0b2b6b;stroke-width:5}#campo .gente text{font:700 30px "Segoe UI",system-ui,sans-serif;fill:#0b2b6b;text-anchor:middle;pointer-events:none}
+#campo .gente g{cursor:pointer}#campo .gente .alvo circle{fill:#ffe36b}#bola{transition:transform .2s ease-out;pointer-events:none}
+#espera{fill:none;stroke:#fff;stroke-width:6;opacity:0;pointer-events:none}.tocando #espera{opacity:.9;animation:pulso .5s linear infinite}@keyframes pulso{from{stroke-dashoffset:0}to{stroke-dashoffset:-60}}
+#tocar{--c:#0091ff;min-height:60px;padding-inline:1.6em;font-size:1.2em;font-weight:750}#rajada{--c:var(--rosa);min-height:60px;font-weight:700}#deNovo{min-height:60px}
+#toques{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px;min-height:2em}
+#veredito{border-left:5px solid var(--linha);padding:.6em 0 .6em 1em;margin-top:14px}#veredito.bom{border-color:var(--bom)}#veredito.atencao{border-color:var(--atencao)}#veredito.ruim{border-color:var(--ruimMarca)}#veredito b{display:block}
+#filtros{margin-top:12px}#filtros button{opacity:.7;min-height:44px;font-weight:550}
+
 /* navegador antigo (o do PS5) não entende "gap" em linha flexível: usa margem */
 .semgap header .dentro>*{margin:4px 0}.semgap #formServidor>*,.semgap #atalhos>*,.semgap .botoes>*{margin:0 9px 9px 0}.semgap .passo>*{margin-right:4px}
-.semgap .numeros span>i{margin-left:.5em}.semgap figcaption>span{margin:0 0 4px 18px}.semgap .chave i{margin-right:.45em}
+.semgap .tempo>*,.semgap #toques>*{margin:0 9px 9px 0}.semgap .numeros span>i{margin-left:.5em}.semgap figcaption>span{margin:0 0 4px 18px}.semgap .chave i{margin-right:.45em}
 @media(max-width:940px){
   #controles .dentro{grid-template-columns:minmax(0,1fr)}
   #acao{width:100%;grid-area:auto;font-size:1.25em;border-radius:20px}
-  .duas{grid-template-columns:minmax(0,1fr)}
+  .duas,#escolhas{grid-template-columns:minmax(0,1fr)}
 }
 @media(max-width:600px){
+  #abas button{flex:1 1 auto;padding-inline:.8em}
+  .servidores li{grid-template-columns:minmax(0,1fr) auto;gap:.45em .8em}.servidores li>:nth-child(1){justify-self:start;padding-inline:.9em}.servidores li>:nth-child(2){grid-column:1;grid-row:2}.servidores li>:nth-child(4){grid-column:2;grid-row:2}
   #colunas{grid-template-columns:minmax(0,1fr) auto}
   #colunas .texto{grid-column:1/-1;grid-row:2}
   #controles.rodando .dentro,.modos{grid-template-columns:minmax(0,1fr)}
@@ -199,6 +222,29 @@ footer{padding-block:26px 40px}
 </div></section>
 
 <main class="dentro">
+  <div id="escolhas">
+    <div><span class="rotulo" id="rJogo">Vou jogar</span><div class="tempo" id="jogos" role="group" aria-labelledby="rJogo"></div></div>
+    <div class="tempo" id="abas" role="group" aria-label="O que mostrar"></div>
+  </div>
+
+    <section class="painel" id="painelToque" hidden>
+    <div class="topo"><p>Cada toque manda um sinal de verdade até o servidor. A bola só sai do pé quando ele volta.</p></div>
+    <svg id="campo" viewBox="0 0 1000 560" role="img" aria-label="Campo com cinco jogadores. Toque em um jogador para passar a bola para ele.">
+      <defs><linearGradient id="grama" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#128a44"/><stop offset="1" stop-color="#04351a"/></linearGradient><linearGradient id="brilho" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+      <rect width="1000" height="560" fill="url(#grama)"/>
+      <g fill="#fff" opacity=".05"><rect x="125" width="125" height="560"/><rect x="375" width="125" height="560"/><rect x="625" width="125" height="560"/><rect x="875" width="125" height="560"/></g>
+      <g fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="4"><rect x="30" y="30" width="940" height="500" rx="4"/><path d="M500 30V530M30 150H160V410H30M970 150H840V410H970"/><circle cx="500" cy="280" r="82"/></g>
+      <path d="M0 0H1000V130Q500 230 0 130Z" fill="url(#brilho)" pointer-events="none"/>
+      <g class="gente" id="gente"><g data-i="0"><circle cx="170" cy="420" r="40"/><text x="170" y="431">5</text></g><g data-i="1"><circle cx="390" cy="150" r="40"/><text x="390" y="161">8</text></g><g data-i="2"><circle cx="520" cy="440" r="40"/><text x="520" y="451">10</text></g><g data-i="3"><circle cx="730" cy="150" r="40"/><text x="730" y="161">7</text></g><g data-i="4"><circle cx="850" cy="400" r="40"/><text x="850" y="411">9</text></g></g>
+      <circle id="espera" r="54" stroke-dasharray="40 20"/>
+      <g id="bola"><circle r="17" fill="#fff" stroke="#111" stroke-width="3"/><path d="M0-8 8-2 5 7H-5L-8-2Z" fill="#111"/></g>
+    </svg>
+    <div class="botoes"><button type="button" id="tocar" class="espelho">Tocar</button><button type="button" id="rajada" class="espelho">10 toques seguidos</button><button type="button" id="deNovo" class="espelho">Recomeçar</button></div>
+    <div id="toques"></div>
+    <p id="veredito" role="status"></p>
+  </section>
+
+  <div id="painelPing">
   <div class="numeros" id="numeros"></div>
 
   <figure>
@@ -219,8 +265,9 @@ footer{padding-block:26px 40px}
     <p id="confianca"></p>
     <div class="botoes"><button type="button" id="copiar" class="espelho">Copiar resumo</button><button type="button" id="fechar" class="espelho">Voltar ao ping ao vivo</button></div>
   </div>
+  </div>
 
-  <section class="secao" id="historico" hidden><h2>Testes anteriores</h2><ul id="listaHistorico"></ul></section>
+  <section class="secao" id="historico" hidden><h2>Testes anteriores</h2><div class="tempo" id="filtros" role="group" aria-label="Mostrar só um jogo"></div><ul id="listaHistorico"></ul></section>
 
   <section class="secao">
     <details><summary>Como a nota é dada</summary>
@@ -390,6 +437,41 @@ const Contas = (() => {
     if (d.length === antes) por('bom', 'Onde está ruim', 'Nenhum lugar: não achei problema na sua casa, na operadora nem no caminho.');
     return d;
   }
+  /* servidores e toques: um sinal rápido, não uma nota */
+  function sinal(v, h) {
+    const ok = v.filter(x => x >= 0).map(x => x / 100), n = v.length, o = subir(ok), meio = quantil(o, .5), pior = o[o.length - 1], sumiu = n - ok.length, testes = h.bons + h.atencao + h.ruins;
+    let tremor = 0, pares = 0; for (let i = 1; i < n; i++) if (v[i] >= 0 && v[i - 1] >= 0) { tremor += Math.abs(v[i] - v[i - 1]) / 100; pares++; }
+    tremor = pares ? tremor / pares : 0; const passado = testes ? `Nos seus testes: ${[[h.bons, 'bom', 'bons'], [h.atencao, 'com atenção', 'com atenção'], [h.ruins, 'ruim', 'ruins']].filter(x => x[0]).map(x => x[0] + ' ' + x[x[0] > 1 ? 2 : 1]).join(', ')}.` : h.jogo ? 'Você ainda não testou aqui.' : '';
+    const fim = (nivel, agora, instavel) => ({ nivel, motivo: [agora, passado].filter(Boolean).join(' '), meio, pior, sumiu, voltou: ok.length, instavel });
+    if (!ok.length) return fim('', 'Não responde ao ping. Isso não quer dizer que esteja ruim.', false);
+    if (sumiu / n >= .2) return fim('ruim', `Perdeu ${sumiu} de ${n} agora.`, true);
+    if (pior - meio > FORTE || tremor > 8) return fim('ruim', `Deu pico de ${Math.round(pior)} ms agora.`, true);
+    if (meio >= 100) return fim('ruim', 'Está longe demais para jogo rápido.', false);
+    if (sumiu / n >= .1) return fim('atencao', `Perdeu ${sumiu} de ${n} agora.`, true);
+    if (pior - meio > LEVE || tremor > 4) return fim('atencao', `Oscilou até ${Math.round(pior)} ms agora.`, true);
+    if (meio >= 60) return fim('atencao', 'Estável, mas longe.', false);
+    if (h.ruins * 2 > testes) return fim('atencao', 'Bom agora, mas costuma dar problema.', false);
+    if (testes && (h.ruins + h.atencao) * 2 >= testes) return fim('atencao', 'Bom agora, mas já oscilou.', false);
+    return fim('bom', 'Estável agora.', false);
+  }
+  // O problema é geral ou de um servidor só?
+  function geral(l) {
+    const jogo = l.filter(x => x.jogo && x.s.voltou), pontos = l.filter(x => !x.jogo && x.s.voltou), mal = pontos.filter(x => x.s.instavel).length, ruins = jogo.filter(x => x.s.instavel);
+    if (!jogo.length && !pontos.length) return { nivel: 'ruim', texto: 'Nenhum servidor respondeu. Confira a internet.' };
+    if (pontos.length > 2 && mal >= pontos.length / 2) return { nivel: 'ruim', texto: 'Quase tudo está oscilando. O problema parece ser na sua casa ou na operadora, e não em um servidor.' };
+    if (ruins.length) return { nivel: 'atencao', texto: 'A sua internet está boa. Está oscilando só em ' + ruins.map(x => x.ip).join(' e ') + '.' };
+    return { nivel: 'bom', texto: 'A sua internet está boa, e os servidores do seu jogo estão estáveis agora.' };
+  }
+  const nivelToque = (ms, normal) => ms === null || ms - normal > FORTE ? 'ruim' : ms - normal > LEVE ? 'atencao' : 'bom';
+  function veredito(l) {
+    const n = l.length, v = l.filter(x => x.ms !== null).map(x => x.ms), ruins = l.filter(x => x.nivel === 'ruim').length, leves = l.filter(x => x.nivel === 'atencao').length, meio = quantil(subir(v), .5), conta = v.length ? `${n} toques, ${Math.round(meio)} ms no meio, o pior ${Math.round(Math.max(...v))} ms.` : `${n} toques, nenhum voltou.`;
+    if (n < 5) return { nivel: '', titulo: n ? `Faltam ${5 - n} para eu dar o veredito` : 'Dê pelo menos 5 toques', texto: 'Aperte Tocar, ou escolha um jogador no campo.' };
+    if (ruins >= 2 || !v.length) return { nivel: 'ruim', titulo: 'Os toques estão travando', texto: conta + ' Espere melhorar antes de jogar.' };
+    if (ruins || leves) return { nivel: 'atencao', titulo: 'Algum toque atrasou', texto: conta + ' Faça mais 10 para ver se repete.' };
+    if (meio >= 60) return { nivel: 'atencao', titulo: 'Liso, mas lento', texto: conta + ' O servidor está longe.' };
+    return { nivel: 'bom', titulo: 'Toque liso', texto: conta + ' Para dar a nota de verdade, faça o teste completo.' };
+  }
+
   /* Só na versão online. O navegador não mede o servidor do jogo, mede dois vizinhos (G-Core e Google).
      O que acontece na casa ou na operadora aparece nos dois; o que acontece só em um deles é do caminho até ele. */
   function analisar(d) {
@@ -419,7 +501,7 @@ const Contas = (() => {
     a.caminhoRuim = a.sozinhos / Math.max(3, a.minutos) > 2 || (so > 8 && so > a.itens.jitter + 5);
     a.nivel = nivel(a.nota); if (a.caminhoRuim && a.nivel === 'bom') a.nivel = 'atencao'; return a;
   }
-  return { diagnostico, NOTAS, REGRAS, LEVE, FORTE, serie, fases, faseEm, resumir, analisar, degrau, nivel, quantil, media };
+  return { sinal, geral, nivelToque, veredito, diagnostico, NOTAS, REGRAS, LEVE, FORTE, serie, fases, faseEm, resumir, analisar, degrau, nivel, quantil, media };
 })();
 /*fim contas*/
 
@@ -439,7 +521,7 @@ const ONDE = { casa: 'na sua casa ou na operadora', solto: 'solto, e a outra emp
 const COLUNA = { parado: 'Parado', baixando: 'Baixando', enviando: 'Enviando', comeco: '1ª metade', fim: '2ª metade' };
 const FRASES = { 'A+': 'Excelente para jogar', A: 'Ótima para jogar', B: 'Atenção: pequenas oscilações', C: 'Atenção: conexão instável', D: 'Ruim para jogar online', F: 'Muito ruim para jogar online', '-': 'O servidor não respondeu' };
 
-const VERSAO = '1.2.0';
+const VERSAO = '1.3.0';
 /* ---------- motor da versão online: faz no navegador o que o programa do notebook faz ----------
    Um navegador não consegue mandar ping comum. Aqui ele manda um pedido bem pequeno, 10 vezes por
    segundo, para um servidor "vizinho" do jogo (mesma empresa, em São Paulo) e conta o tempo da volta. */
@@ -495,7 +577,7 @@ const Motor = (() => {
   const sessao = Math.random().toString(36).slice(2);
   let sonda, pedido = null, respondeu = false;
   let medidas = [novo(), novo()], carga = [], travadas = [], teste = null, bytes = null, tela = null, ligada = false, mexeu = performance.now();
-  let alvo = VIZINHOS[guardado.ler('alvo')] ? guardado.ler('alvo') : 'gcore', numero = guardado.ler('numero') || '';
+  let alvo = VIZINHOS[guardado.ler('alvo')] ? guardado.ler('alvo') : 'gcore', numero = guardado.ler('numero') || '', titulo = guardado.ler('titulo') || '';
   function novo() { return { base: 0, p: [] }; }
   const correndo = () => !!teste && !teste.arquivo;
 
@@ -543,7 +625,7 @@ const Motor = (() => {
   function acabar() {
     const t = teste, z = t.inicio, fim = t.fim, corta = m => { const p = []; for (let i = 0; i < m.p.length; i += 2) if (m.p[i] >= z && m.p[i] < fim) p.push(m.p[i] - z, m.p[i + 1]); return p; };
     const d = new Date(t.quando), n = x => String(x).padStart(2, '0'), nome = `teste-${d.getFullYear()}${n(d.getMonth() + 1)}${n(d.getDate())}-${n(d.getHours())}${n(d.getMinutes())}${n(d.getSeconds())}`;
-    const dados = { meta: { versao: VERSAO, quando: d.toISOString(), dur: t.dur, ate: Math.max(1, Math.round(fim - z)), modo: t.modo, servidor: qual(), empresa: alvo, via: 'navegador' },
+    const dados = { meta: { versao: VERSAO, quando: d.toISOString(), dur: t.dur, ate: Math.max(1, Math.round(fim - z)), modo: t.modo, servidor: qual(), empresa: alvo, via: 'navegador', ...(titulo && { jogo: titulo }) },
       jogo: corta(medidas[0]), roteador: corta(medidas[1]), internet: [], console: [], carga: carga.filter(c => c[0] >= z && c[0] < fim).map(c => [c[0] - z, c[1], c[2]]), travadas: travadas.filter(x => x[1] >= z && x[0] < fim).map(x => [x[0] - z, x[1] - z]) };
     ultimo = { nome, dados }; guardar(nome, dados); t.arquivo = nome; bytes = null; mexeu = performance.now(); acesa(false);
   }
@@ -563,7 +645,7 @@ const Motor = (() => {
       }
       const de = q.get('i').split(',').map(Number);
       const s = medidas.map((m, k) => { let i = Math.max(0, de[k] - m.base); if (de[k] < 0) { const corte = correndo() ? teste.inicio : x - 61000; while (i < m.p.length && m.p[i] < corte) i += 2; } return [m.base + m.p.length, ...m.p.slice(i)]; });
-      return { agora: x, sessao, versao: VERSAO, servidor: qual(), empresa: alvo, numero, via: navigator.onLine === false ? 'nenhuma' : 'navegador', pausado: !ligada, teste: teste && { ...teste, dono: true }, s, carga, travadas };
+      return { agora: x, sessao, versao: VERSAO, servidor: qual(), empresa: alvo, numero, titulo, via: navigator.onLine === false ? 'nenhuma' : 'navegador', pausado: !ligada, teste: teste && { ...teste, dono: true }, s, carga, travadas };
     },
     '/comecar'(q) {
       if (correndo()) return { erro: 'rodando' };
@@ -579,11 +661,18 @@ const Motor = (() => {
       if (mudou || teste) { medidas = medidas.map(m => ({ base: m.base + m.p.length, p: [] })); carga = []; travadas = []; teste = null; if (ligada) { desligar(); ligar(); } }
       return { ok: true };
     },
+    '/jogo'(q) { titulo = q.get('nome') || ''; guardado.por('titulo', titulo); return { ok: true }; },
+    async '/toque'() {
+      if (correndo()) return { erro: 'rodando' };
+      const a = VIZINHOS[alvo], op = { method: 'HEAD', mode: 'no-cors', cache: 'no-store', referrerPolicy: 'no-referrer' }, limite = () => { const c = new AbortController(); setTimeout(() => c.abort(), 1000); return c.signal; };
+      if (a.renova) { fetch(a.url, { ...op, credentials: 'include', signal: limite() }).catch(() => {}); await new Promise(r => setTimeout(r, 8)); }
+      const t = performance.now(); try { await fetch(a.url, { ...op, credentials: 'omit', signal: limite() }); return { ms: Math.round((performance.now() - t) * 100) }; } catch { return { ms: -1 }; }
+    },
     '/historico': () => lista(),
     '/teste'(q) { const a = q.get('a'); if (ultimo?.nome === a) return ultimo.dados; try { return JSON.parse(guardado.ler(a)); } catch { return null; } },
     '/resumo'(q, corpo) { const l = lista(), x = l.find(x => x.arquivo === q.get('a')); if (x) { x.resumo = JSON.parse(corpo); guardado.por(LISTA, JSON.stringify(l)); } return { ok: true }; },
   };
-  return { pedir: async (caminho, o = {}) => { const u = new URL(caminho, 'http://aqui'), r = rotas[u.pathname](u.searchParams, o.body); return { ok: r !== null, json: async () => r }; } };
+  return { pedir: async (caminho, o = {}) => { const u = new URL(caminho, 'http://aqui'), r = await rotas[u.pathname](u.searchParams, o.body); return { ok: r !== null, json: async () => r }; } };
 })();
 const pedir = Motor.pedir;
 const outraEmpresa = () => VIZINHOS[est.empresa === 'gcore' ? 'google' : 'gcore'].nome;
@@ -600,6 +689,48 @@ $('menos').onclick = () => tempo(minutos - 1); $('mais').onclick = () => tempo(m
 for (const r of document.getElementsByName('modo')) { r.checked = r.value === modo; r.onchange = () => { modo = r.value; guardado.por('modo', modo); marcarModo(); }; }
 marcarModo();
 function marcarModo() { for (const r of document.getElementsByName('modo')) r.parentNode.classList.toggle('marcado', r.checked); }
+
+/* ---------- jogo e abas ---------- */
+const JOGOS = { fc27: 'FC 27', efootball: 'eFootball', ufl: 'UFL', outro: 'Outro' }, ABAS = { ping: 'Ping ao vivo',  toque: 'Simulador de toque' };
+let aba = 'ping';
+for (const k in JOGOS) { const b = criar('button', JOGOS[k]); b.type = 'button'; b.className = 'espelho'; b.dataset.k = k; b.onclick = async () => { if (!est) return; const nome = est.titulo === k ? '' : k; try { if ((await mandar('/jogo?nome=' + nome)).ok) { est.titulo = nome; tela(); } } catch { perdidos = 3; avisar(); } }; $('jogos').append(b); }
+for (const k in ABAS) { const b = criar('button', ABAS[k]); b.type = 'button'; b.className = 'espelho'; b.dataset.k = k; b.onclick = () => abrirAba(k); $('abas').append(b); }
+function abrirAba(k) {
+  aba = k; if (visto) { visto = null; marcarHistorico(); }
+  if (est) tela();
+}
+function pintarAbas() {
+  const r = rodando(), k = r || visto ? 'ping' : aba; $('abas').hidden = r;
+  for (const b of $('abas').children) b.setAttribute('aria-pressed', b.dataset.k === k);
+  for (const b of $('jogos').children) b.setAttribute('aria-pressed', b.dataset.k === est.titulo);
+  $('painelPing').hidden = k !== 'ping'; $('painelToque').hidden = k !== 'toque';}
+
+
+/* ---------- simulador de toque ---------- */
+const POSTOS = [[170,420],[390,150],[520,440],[730,150],[850,400]];
+let comBola = 0, proximo = 1, tocando = false, emRajada = false, toques = [];
+const porBola = i => { $('bola').style.transform = `translate(${POSTOS[i][0]}px,${POSTOS[i][1] + 52}px)`; };
+function pintarToques() {
+  for (const g of $('gente').children) g.setAttribute('class', +g.dataset.i === proximo ? 'alvo' : '');
+  $('espera').setAttribute('cx', POSTOS[comBola][0]); $('espera').setAttribute('cy', POSTOS[comBola][1]); $('campo').classList.toggle('tocando', tocando); porBola(comBola);
+  const nomes = { bom: '', atencao: ' atrasou', ruim: ' travou' };
+  $('toques').replaceChildren(...toques.slice(-20).map(t => criar('i', (t.ms === null ? 'não voltou' : nf(t.ms, 0) + ' ms') + (t.ms === null ? '' : nomes[t.nivel]), 'nota ' + t.nivel)));
+  const v = Contas.veredito(toques); $('veredito').className = v.nivel; $('veredito').replaceChildren(criar('b', v.titulo), document.createTextNode(v.texto));
+  $('tocar').disabled = $('rajada').disabled = emRajada; $('rajada').textContent = emRajada ? 'Tocando…' : '10 toques seguidos';
+}
+async function tocar(para) {
+  if (tocando || !est || rodando()) return false; if (para !== undefined) proximo = para; if (proximo === comBola) return false;
+  tocando = true; pintarToques(); let ms = null, erro = false;
+  try { const j = await mandar('/toque'); if (j.erro) erro = true; else if (j.ms >= 0) ms = j.ms / 100; } catch { erro = true; }
+  tocando = false; if (erro) { $('veredito').className = 'atencao'; $('veredito').textContent = 'Não consegui medir este toque. Tente de novo.'; $('campo').classList.remove('tocando'); return false; }
+  const normal = Contas.resumir(vivo[0].t, vivo[0].v).meio; toques.push({ ms, nivel: Contas.nivelToque(ms, normal) });
+  if (ms !== null) { comBola = proximo; proximo = (comBola + 1 + Math.floor(Math.random() * 4)) % 5; }
+  pintarToques(); return true;
+}
+$('tocar').onclick = () => tocar(); for (const g of $('gente').children) g.onclick = e => { e.stopPropagation(); if (!emRajada) tocar(+g.dataset.i); };
+$('rajada').onclick = async () => { if (emRajada || tocando) return; emRajada = true; for (let i = 0; i < 10 && aba === 'toque'; i++) { if (!await tocar()) break; await espera(260); } emRajada = false; pintarToques(); };
+$('deNovo').onclick = () => { if (emRajada) return; toques = []; comBola = 0; proximo = 1; pintarToques(); };
+pintarToques();
 
 /* ---------- detector de casa ---------- */
 const mostrarCasa = () => { try { if (sessionStorage.casa) $('casaFrase').textContent = 'Não abriu? Veja se o programa do notebook está ligado, ou digite aqui no navegador o número que aparece na janela dele.'; } catch { } };
@@ -762,7 +893,7 @@ function tela() {
   $('qualServidor').textContent = VIZINHOS[est.empresa].nome + ' São Paulo'; $('chave1').textContent = VIZINHOS[est.empresa].nome; $('chave2').textContent = outraEmpresa() + ' (para comparar)'; $('abrirServidor').disabled = r;
   $('resultado').hidden = !visto; $('tituloGrafico').textContent = visto ? 'O teste inteiro' : r ? 'O teste até agora' : 'Último minuto';
   $('rodape').textContent = `Medindo pelo navegador deste aparelho. Versão online ${est.versao}`;
-  pintarPlacar(); pintarNumeros(); desenhar();
+  pintarAbas(); pintarPlacar(); pintarNumeros(); desenhar();
 }
 
 /* ---------- resultado ---------- */
@@ -796,7 +927,7 @@ function pintarResultado() {
 $('todos').onclick = () => { tudo = true; pintarResultado(); };
 $('fechar').onclick = () => { visto = null; marcarHistorico(); tela(); scrollTo(0, 0); };
 $('copiar').onclick = async () => {
-  const { d, r } = visto, m = d.meta, l = [`Teste de Partida: nota ${r.nota} (${FRASES[r.nota]})`, `${new Date(m.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}, ${hora(m.ate)} de teste, ${m.oculto ? 'medido até' : 'servidor'} ${m.servidor}${m.firma ? ' (' + m.firma + ')' : ''}`, `Ping do meio ${nf(r.total.meio)} ms, jitter ${nf(r.itens.jitter)} ms, sem resposta ${nf(r.itens.perda, 2)}%`];
+  const { d, r } = visto, m = d.meta, l = [`Teste de Partida: nota ${r.nota} (${FRASES[r.nota]})`, `${new Date(m.quando).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}, ${hora(m.ate)} de teste${m.jogo && m.jogo !== 'outro' ? ' para ' + JOGOS[m.jogo] : ''}, ${m.oculto ? 'medido até' : 'servidor'} ${m.servidor}${m.firma ? ' (' + m.firma + ')' : ''}`, `Ping do meio ${nf(r.total.meio)} ms, jitter ${nf(r.itens.jitter)} ms, sem resposta ${nf(r.itens.perda, 2)}%`];
   if (r.grupos.baixando) l.push(`Baixando ${mais(Math.max(0, r.extras.baixando), 1)} ms a ${nf(r.grupos.baixando.velocidade, 0)} Mbps, enviando ${mais(Math.max(0, r.extras.enviando), 1)} ms a ${nf(r.grupos.enviando.velocidade, 0)} Mbps`);
   l.push(`Engasgos: ${muitos(r.leves, 'leve', 'leves')} e ${muitos(r.fortes, 'forte', 'fortes')}`, `Confiança: ${r.confianca}`);
   for (const x of Contas.diagnostico(r, m)) l.push(`${x.titulo}. ${x.texto}`);
@@ -806,12 +937,18 @@ $('copiar').onclick = async () => {
 };
 
 /* ---------- testes anteriores ---------- */
-async function historico() {
-  const l = await (await pedir('/historico', { cache: 'no-store' })).json(); $('historico').hidden = !l.length;
+let testes = [], filtro = null;
+async function historico() { testes = await (await pedir('/historico', { cache: 'no-store' })).json(); pintarHistorico(); }
+function pintarHistorico() {
+  const quantos = {}; for (const x of testes) { const k = x.meta.jogo || ''; quantos[k] = (quantos[k] || 0) + 1; }
+  if (filtro !== null && !quantos[filtro]) filtro = null;
+  const botao = (k, nome) => { const b = criar('button', nome); b.type = 'button'; b.setAttribute('aria-pressed', filtro === k); b.onclick = () => { filtro = k; pintarHistorico(); }; return b; }, jogos = Object.keys(JOGOS).filter(k => quantos[k]);
+  $('filtros').hidden = !jogos.length; $('filtros').replaceChildren(botao(null, `Todos (${testes.length})`), ...jogos.map(k => botao(k, `${JOGOS[k]} (${quantos[k]})`)));
+  const l = testes.filter(x => filtro === null || x.meta.jogo === filtro); $('historico').hidden = !testes.length;
   $('listaHistorico').replaceChildren(...l.map(x => {
     const li = criar('li'), b = criar('button'), r = x.resumo, m = x.meta; b.type = 'button'; b.dataset.a = x.arquivo;
     b.append(criar('i', r ? r.nota : '…', 'nota ' + (r ? Contas.nivel(r.nota) : '')), criar('span', new Date(m.quando).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + ', ' + hora(m.ate)),
-      criar('span', m.auto ? 'partida' : m.modo === 'cheia' ? 'completo' : 'jogando', 'apagado some'), criar('span', r?.jitter !== undefined ? 'jitter ' + nf(r.jitter) : '', 'apagado some'), criar('span', r ? muitos(r.engasgos ?? 0, 'engasgo', 'engasgos') : '', 'apagado'));
+      criar('span', (JOGOS[m.jogo] && m.jogo !== 'outro' ? JOGOS[m.jogo] + ', ' : '') + (m.auto ? 'partida' : m.modo === 'cheia' ? 'completo' : 'jogando'), 'apagado some'), criar('span', r?.jitter !== undefined ? 'jitter ' + nf(r.jitter) : '', 'apagado some'), criar('span', r ? muitos(r.engasgos ?? 0, 'engasgo', 'engasgos') : '', 'apagado'));
     b.onclick = async () => { if (rodando()) return; await ver(x.arquivo); scrollTo(0, 0); }; li.append(b); return li;
   })); marcarHistorico();
 }
